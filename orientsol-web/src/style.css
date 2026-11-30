@@ -11116,8 +11116,9 @@ svg.plot-svg {
 }
 
 .loss-map-canvas-wrapper canvas {
+  width: 100% !important;
   max-width: 100% !important;
-  height: auto !important;
+  height: var(--loss-map-canvas-h, 380px) !important;
   display: block;
 }
 
@@ -12742,12 +12743,209 @@ body.theme-dark .pedagogical-concept-card {
   }
 
   .loss-map-canvas-wrapper {
-    min-height: 260px !important;
+    min-height: var(--loss-map-canvas-h, 260px) !important;
     width: 100% !important;
   }
 }
 
+/* ==========================================================================
+   RESPONSIVE CSS VARIABLES FOR CAPTURE LOSS MAP & NESTED STUDY CARDS
+   ========================================================================== */
+:root {
+  --card-pad-outer: 1.5rem;
+  --card-pad-inner: 1.25rem;
+  --card-pad-nested: 1rem;
+  --loss-map-canvas-h: 380px;
+  --loss-ctrl-pad: 0.85rem 1rem;
+  --loss-ctrl-gap: 1rem;
+  --loss-input-box-pad: 0.5rem 0.75rem;
+  --loss-input-w: 76px;
+  --loss-label-size: 0.82rem;
+  --loss-preset-font: 0.74rem;
+  --loss-preset-pad: 0.3rem 0.65rem;
+}
+
+.opt-study-card {
+  padding: var(--card-pad-outer) !important;
+}
+
+.result-card {
+  padding: var(--card-pad-inner);
+}
+
+.result-card .result-card,
+.opt-study-card .result-card,
+.capture-loss-map-section.result-card {
+  padding: var(--card-pad-nested) !important;
+}
+
+.loss-map-controls-panel {
+  margin-top: 0.85rem;
+  padding: var(--loss-ctrl-pad) !important;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.loss-map-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--loss-ctrl-gap);
+  align-items: stretch;
+  width: 100%;
+}
+
+.loss-map-input-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: var(--loss-input-box-pad);
+  background: var(--bg-card-hover, rgba(0, 0, 0, 0.02));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.loss-map-input-label {
+  font-size: var(--loss-label-size);
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+  min-width: 0;
+  flex: 1 1 auto;
+  word-break: break-word;
+}
+
+.loss-map-input-field-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+
+.loss-map-number-input {
+  width: var(--loss-input-w);
+  padding: 0.28rem 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: right;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+}
+
+.loss-map-input-unit {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-cyan, #0284c7);
+}
+
+.loss-map-presets-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.loss-map-presets-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-right: 0.2rem;
+}
+
+.loss-preset-btn {
+  font-size: var(--loss-preset-font) !important;
+  padding: var(--loss-preset-pad) !important;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: normal !important;
+  text-align: center;
+  line-height: 1.25;
+  max-width: 100%;
+}
+
+.loss-preset-btn-opt {
+  background: rgba(2, 132, 199, 0.15) !important;
+  color: var(--accent-cyan, #0284c7) !important;
+  border: 1px solid rgba(2, 132, 199, 0.35) !important;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --card-pad-outer: 0.95rem;
+    --card-pad-inner: 0.85rem;
+    --card-pad-nested: 0.75rem;
+    --loss-map-canvas-h: 310px;
+    --loss-ctrl-pad: 0.7rem 0.75rem;
+    --loss-ctrl-gap: 0.65rem;
+    --loss-input-box-pad: 0.45rem 0.65rem;
+    --loss-input-w: 70px;
+    --loss-label-size: 0.8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --card-pad-outer: 0.7rem;
+    --card-pad-inner: 0.65rem;
+    --card-pad-nested: 0.55rem;
+    --loss-map-canvas-h: 280px;
+    --loss-ctrl-pad: 0.6rem 0.6rem;
+    --loss-ctrl-gap: 0.55rem;
+    --loss-input-box-pad: 0.4rem 0.55rem;
+    --loss-input-w: 66px;
+    --loss-label-size: 0.78rem;
+    --loss-preset-font: 0.72rem;
+    --loss-preset-pad: 0.35rem 0.55rem;
+  }
+
+  .panel-card {
+    padding: var(--card-pad-outer) !important;
+  }
+}
+
 @media (max-width: 480px) {
+  :root {
+    --card-pad-outer: 0.55rem;
+    --card-pad-inner: 0.5rem;
+    --card-pad-nested: 0.45rem;
+    --loss-map-canvas-h: 255px;
+    --loss-ctrl-pad: 0.5rem 0.5rem;
+    --loss-ctrl-gap: 0.5rem;
+    --loss-input-box-pad: 0.4rem 0.5rem;
+    --loss-input-w: 64px;
+    --loss-label-size: 0.76rem;
+    --loss-preset-font: 0.7rem;
+    --loss-preset-pad: 0.35rem 0.5rem;
+  }
+
+  .loss-map-presets-label {
+    width: 100%;
+    margin-bottom: 0.1rem;
+  }
+
+  .loss-preset-btn {
+    flex: 1 1 calc(50% - 0.45rem);
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .tab-instruction-banner {
     padding: 0.6rem 0.75rem !important;
     font-size: 0.72rem !important;

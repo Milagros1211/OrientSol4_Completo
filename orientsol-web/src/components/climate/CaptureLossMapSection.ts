@@ -557,81 +557,59 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
         </div>
 
         <div class="loss-map-canvas-wrapper" style="position: relative; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: var(--shadow-sm);">
-          <canvas id="loss-map-canvas" style="width: 100%; height: 380px; display: block; cursor: crosshair; touch-action: none;"></canvas>
+          <canvas id="loss-map-canvas" class="loss-map-canvas" style="width: 100%; height: var(--loss-map-canvas-h, 380px); display: block; cursor: crosshair; touch-action: none;"></canvas>
         </div>
       </div>
 
-      <!-- Fine-Tuning 1° Sliders and Presets -->
-      <div class="loss-map-controls-panel" style="margin-top: 0.85rem; padding: 0.85rem 1rem; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: center;">
-          <!-- Tilt Beta Slider -->
-          <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
-              <label for="loss-slider-beta" style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">
-                ${isEn ? 'Tilt angle β (0° to 90°):' : 'Inclinación β (0° a 90°):'}
-              </label>
-              <div style="display: flex; align-items: center; gap: 0.35rem;">
-                <input type="number" id="loss-input-beta" min="0" max="90" step="1" value="${evaluatedBeta}"
-                  style="width: 54px; padding: 0.15rem 0.3rem; font-size: 0.82rem; font-weight: 700; text-align: right; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px;" />
-                <span style="font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan, #0284c7);">°</span>
-              </div>
-            </div>
-            <input type="range" id="loss-slider-beta" min="0" max="90" step="1" value="${evaluatedBeta}" style="width: 100%; cursor: pointer;" />
-            <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim); margin-top: 0.15rem;">
-              <span>0° (Horizontal)</span>
-              <span>30°</span>
-              <span>45°</span>
-              <span>60°</span>
-              <span>90° (Vertical)</span>
+      <!-- Fine-Tuning 1° Textboxes and Presets (Responsive via CSS Variables) -->
+      <div class="loss-map-controls-panel">
+        <div class="loss-map-inputs-grid">
+          <!-- Tilt Beta Textbox -->
+          <div class="loss-map-input-box">
+            <label for="loss-input-beta" class="loss-map-input-label">
+              ${isEn ? 'Tilt angle β (0° to 90°):' : 'Inclinación β (0° a 90°):'}
+            </label>
+            <div class="loss-map-input-field-wrap">
+              <input type="number" id="loss-input-beta" class="loss-map-number-input" min="0" max="90" step="1" value="${evaluatedBeta}" />
+              <span class="loss-map-input-unit">°</span>
             </div>
           </div>
 
-          <!-- Azimuth Alpha Slider -->
-          <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
-              <label for="loss-slider-alpha" style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">
-                ${isEn
-                  ? 'Azimuth angle α (-90° to +90°):'
-                  : 'Orientación / Azimut α (-90° a +90°):'}
-              </label>
-              <div style="display: flex; align-items: center; gap: 0.35rem;">
-                <input type="number" id="loss-input-alpha" min="-90" max="90" step="1" value="${evaluatedAlpha}"
-                  style="width: 58px; padding: 0.15rem 0.3rem; font-size: 0.82rem; font-weight: 700; text-align: right; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px;" />
-                <span style="font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan, #0284c7);">°</span>
-              </div>
-            </div>
-            <input type="range" id="loss-slider-alpha" min="-90" max="90" step="1" value="${evaluatedAlpha}" style="width: 100%; cursor: pointer;" />
-            <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim); margin-top: 0.15rem;">
-              <span>-90° (${isEn ? 'East' : 'Este'})</span>
-              <span>-45° (${isSouthernHemisphere ? 'NE' : 'SE'})</span>
-              <span>0° (${cardinalCenterLabel})</span>
-              <span>+45° (${isSouthernHemisphere ? (isEn ? 'NW' : 'NO') : (isEn ? 'SW' : 'SO')})</span>
-              <span>+90° (${isEn ? 'West' : 'Oeste'})</span>
+          <!-- Azimuth Alpha Textbox -->
+          <div class="loss-map-input-box">
+            <label for="loss-input-alpha" class="loss-map-input-label">
+              ${isEn
+                ? 'Azimuth angle α (-90° to +90°):'
+                : 'Orientación / Azimut α (-90° a +90°):'}
+            </label>
+            <div class="loss-map-input-field-wrap">
+              <input type="number" id="loss-input-alpha" class="loss-map-number-input" min="-90" max="90" step="1" value="${evaluatedAlpha}" />
+              <span class="loss-map-input-unit">°</span>
             </div>
           </div>
         </div>
 
         <!-- Quick preset buttons -->
-        <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; flex-wrap: wrap;">
-          <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim); margin-right: 0.25rem;">
+        <div class="loss-map-presets-row">
+          <span class="loss-map-presets-label">
             ${isEn ? 'Presets:' : 'Atajos rápidos:'}
           </span>
-          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-opt" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: rgba(2, 132, 199, 0.15); color: var(--accent-cyan, #0284c7); border: 1px solid rgba(2, 132, 199, 0.3); border-radius: 4px; font-weight: 600; cursor: pointer;">
+          <button type="button" class="btn btn-xs loss-preset-btn loss-preset-btn-opt" id="loss-preset-opt">
             ★ ${isEn ? 'Optimal' : 'Óptimo'} (β=${Math.round(currentOptPoint.betaDeg)}°, α=0° ${cardinalCenterLabel})
           </button>
-          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-horiz" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-weight: 600; cursor: pointer;">
+          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-horiz">
             Horizontal (β=0°, α=0°)
           </button>
-          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-roof" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-weight: 600; cursor: pointer;">
+          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-roof">
             ${isEn ? 'Typical roof' : 'Tejado típico'} (β=30°, α=0°)
           </button>
-          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-south-vert" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-weight: 600; cursor: pointer;">
+          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-south-vert">
             ${isSouthernHemisphere ? (isEn ? 'North Facade' : 'Fachada Norte') : (isEn ? 'South Facade' : 'Fachada Sur')} (β=90°, α=0°)
           </button>
-          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-east" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-weight: 600; cursor: pointer;">
+          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-east">
             ${isEn ? 'East' : 'Este'} (β=45°, α=-90°)
           </button>
-          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-west" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-weight: 600; cursor: pointer;">
+          <button type="button" class="btn btn-xs loss-preset-btn" id="loss-preset-west">
             ${isEn ? 'West' : 'Oeste'} (β=45°, α=+90°)
           </button>
         </div>
@@ -754,9 +732,7 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
   ) {
     const canvas = container.querySelector<HTMLCanvasElement>('#loss-map-canvas');
     const hud = container.querySelector<HTMLDivElement>('#loss-inspector-hud');
-    const sliderBeta = container.querySelector<HTMLInputElement>('#loss-slider-beta');
     const inputBeta = container.querySelector<HTMLInputElement>('#loss-input-beta');
-    const sliderAlpha = container.querySelector<HTMLInputElement>('#loss-slider-alpha');
     const inputAlpha = container.querySelector<HTMLInputElement>('#loss-input-alpha');
 
     if (!canvas || !hud) return;
@@ -769,12 +745,6 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
     const maxAlphaGrid = 90;
     const spanAlphaGrid = 180;
     const centerAlphaGrid = 0;
-
-    // Geometry margins for canvas plotting
-    const padLeft = 60;
-    const padRight = 30;
-    const padTop = 30;
-    const padBottom = 48;
 
     let isDragging = false;
 
@@ -869,33 +839,45 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
 
     function getPlotDimensions() {
       const rect = canvas!.getBoundingClientRect();
-      const cssW = rect.width || 800;
-      const cssH = rect.height || 380;
+      const parentW = canvas!.parentElement?.clientWidth || 0;
+      const cssW = Math.max(220, rect.width || parentW || Math.min(800, window.innerWidth - 32));
+      const isCompact = cssW < 480;
+      const defaultH = isCompact ? 260 : cssW < 768 ? 320 : 380;
+      const cssH = rect.height >= 200 ? rect.height : defaultH;
+      const padLeft = isCompact ? 42 : 60;
+      const padRight = isCompact ? 14 : 30;
+      const padTop = isCompact ? 20 : 30;
+      const padBottom = isCompact ? 40 : 48;
       return {
         cssW,
         cssH,
-        plotW: cssW - padLeft - padRight,
-        plotH: cssH - padTop - padBottom,
+        isCompact,
+        padLeft,
+        padRight,
+        padTop,
+        padBottom,
+        plotW: Math.max(120, cssW - padLeft - padRight),
+        plotH: Math.max(120, cssH - padTop - padBottom),
       };
     }
 
     // Coordinate conversion
-    function coordsToXY(beta: number, alpha: number, plotW: number, plotH: number) {
-      const x = padLeft + ((alpha - minAlphaGrid) / spanAlphaGrid) * plotW;
-      const y = padTop + ((90 - beta) / 90) * plotH;
+    function coordsToXY(beta: number, alpha: number, plotW: number, plotH: number, pLeft: number, pTop: number) {
+      const x = pLeft + ((alpha - minAlphaGrid) / spanAlphaGrid) * plotW;
+      const y = pTop + ((90 - beta) / 90) * plotH;
       return { x, y };
     }
 
-    function xyToCoords(x: number, y: number, plotW: number, plotH: number) {
-      const a = minAlphaGrid + ((x - padLeft) / plotW) * spanAlphaGrid;
-      const b = 90 - ((y - padTop) / plotH) * 90;
+    function xyToCoords(x: number, y: number, plotW: number, plotH: number, pLeft: number, pTop: number) {
+      const a = minAlphaGrid + ((x - pLeft) / plotW) * spanAlphaGrid;
+      const b = 90 - ((y - pTop) / plotH) * 90;
       const clampedA = Math.max(minAlphaGrid, Math.min(maxAlphaGrid, Math.round(a)));
       const clampedB = Math.max(0, Math.min(90, Math.round(b)));
       return { beta: clampedB, alpha: clampedA };
     }
 
     function renderCanvas() {
-      const { cssW, cssH, plotW, plotH } = getPlotDimensions();
+      const { cssW, cssH, isCompact, padLeft, padTop, plotW, plotH } = getPlotDimensions();
       const dpr = window.devicePixelRatio || 1;
 
       // Adjust buffer size to Retina DPR
@@ -928,32 +910,36 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       ctx!.lineWidth = 1;
       ctx!.setLineDash([3, 3]);
       ctx!.strokeStyle = gridColor;
-      ctx!.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx!.font = `${isCompact ? 9 : 10}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
       ctx!.textAlign = 'center';
       ctx!.textBaseline = 'top';
 
-      // Vertical grid lines (Alpha) every 15°
+      // Vertical grid lines (Alpha) every 15° (label every 30° on compact screens to prevent overlap)
+      const alphaLabelStep = isCompact ? 30 : 15;
       for (let a = -90; a <= 90; a += 15) {
-        const { x } = coordsToXY(0, a, plotW, plotH);
+        const { x } = coordsToXY(0, a, plotW, plotH, padLeft, padTop);
         ctx!.beginPath();
         ctx!.moveTo(x, padTop);
         ctx!.lineTo(x, padTop + plotH);
         ctx!.stroke();
 
-        // Alpha labels on X-axis (-90° East to +90° West, centered at 0° North in SH / 0° South in NH)
-        ctx!.fillStyle = a === 0 ? (isDark ? '#38bdf8' : '#0284c7') : textColor;
-        let label = `${a > 0 ? '+' : ''}${a}°`;
-        if (a === -90) label = '-90° (E)';
-        if (a === 0) label = isSouthHem ? (isEn ? '0° (North)' : '0° (Norte)') : (isEn ? '0° (South)' : '0° (Sur)');
-        if (a === 90) label = isEn ? '+90° (W)' : '+90° (O)';
-        ctx!.fillText(label, x, padTop + plotH + 7);
+        if (a % alphaLabelStep === 0) {
+          ctx!.fillStyle = a === 0 ? (isDark ? '#38bdf8' : '#0284c7') : textColor;
+          let label = `${a > 0 ? '+' : ''}${a}°`;
+          if (a === -90) label = isCompact ? '-90°E' : '-90° (E)';
+          if (a === 0) label = isCompact
+            ? (isSouthHem ? '0° (N)' : '0° (S)')
+            : (isSouthHem ? (isEn ? '0° (North)' : '0° (Norte)') : (isEn ? '0° (South)' : '0° (Sur)'));
+          if (a === 90) label = isCompact ? (isEn ? '+90°W' : '+90°O') : (isEn ? '+90° (W)' : '+90° (O)');
+          ctx!.fillText(label, x, padTop + plotH + 6);
+        }
       }
 
       // Horizontal grid lines (Beta) every 15°
       ctx!.textAlign = 'right';
       ctx!.textBaseline = 'middle';
       for (let b = 0; b <= 90; b += 15) {
-        const { y } = coordsToXY(b, 0, plotW, plotH);
+        const { y } = coordsToXY(b, 0, plotW, plotH, padLeft, padTop);
         ctx!.beginPath();
         ctx!.moveTo(padLeft, y);
         ctx!.lineTo(padLeft + plotW, y);
@@ -962,9 +948,11 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
         // Beta labels on Y-axis
         ctx!.fillStyle = b === Math.round(optPoint.betaDeg) ? (isDark ? '#38bdf8' : '#0284c7') : textColor;
         let label = `${b}°`;
-        if (b === 0) label = '0° (H)';
-        if (b === 90) label = '90° (V)';
-        ctx!.fillText(label, padLeft - 7, y);
+        if (!isCompact) {
+          if (b === 0) label = '0° (H)';
+          if (b === 90) label = '90° (V)';
+        }
+        ctx!.fillText(label, padLeft - 5, y);
       }
       ctx!.setLineDash([]);
 
@@ -975,29 +963,36 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
 
       // Axis Titles
       ctx!.fillStyle = textMain;
-      ctx!.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx!.font = `bold ${isCompact ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
       ctx!.textAlign = 'center';
+      const xAxisTitle = isCompact
+        ? (isSouthHem
+            ? (isEn ? 'Azimuth α (° from North)' : 'Orientación / Azimut α (° s/ Norte)')
+            : (isEn ? 'Azimuth α (° from South)' : 'Orientación / Azimut α (° s/ Sur)'))
+        : (isSouthHem
+            ? (isEn ? 'Azimuth / Orientation α (degrees from Equator-facing North)' : 'Orientación / Azimut α (grados respecto al Norte ecuatorial)')
+            : (isEn ? 'Azimuth / Orientation α (degrees from South)' : 'Orientación / Azimut α (grados respecto al Sur)'));
       ctx!.fillText(
-        isSouthHem
-          ? (isEn ? 'Azimuth / Orientation α (degrees from Equator-facing North)' : 'Orientación / Azimut α (grados respecto al Norte ecuatorial)')
-          : (isEn ? 'Azimuth / Orientation α (degrees from South)' : 'Orientación / Azimut α (grados respecto al Sur)'),
+        xAxisTitle,
         padLeft + plotW / 2,
-        padTop + plotH + 28
+        padTop + plotH + (isCompact ? 23 : 28)
       );
 
       ctx!.save();
-      ctx!.translate(16, padTop + plotH / 2);
+      ctx!.translate(isCompact ? 11 : 16, padTop + plotH / 2);
       ctx!.rotate(-Math.PI / 2);
       ctx!.textAlign = 'center';
       ctx!.fillText(
-        isEn ? 'Tilt angle β (degrees)' : 'Inclinación β (grados respecto al suelo)',
+        isCompact
+          ? (isEn ? 'Tilt β (°)' : 'Inclinación β (°)')
+          : (isEn ? 'Tilt angle β (degrees)' : 'Inclinación β (grados respecto al suelo)'),
         0,
         0
       );
       ctx!.restore();
 
       // Highlight Optimal Point (★)
-      const optXY = coordsToXY(optPoint.betaDeg, optPoint.alphaDeg, plotW, plotH);
+      const optXY = coordsToXY(optPoint.betaDeg, optPoint.alphaDeg, plotW, plotH, padLeft, padTop);
 
       // Glow behind optimal point
       ctx!.fillStyle = 'rgba(2, 132, 199, 0.35)';
@@ -1020,15 +1015,17 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
 
       // Optimal Point badge
       const optCardinalTag = isSouthHem ? (isEn ? 'North' : 'Norte') : (isEn ? 'South' : 'Sur');
-      const optLabel = isEn
-        ? `★ OPTIMAL: β=${formatNum(Number(optPoint.betaDeg), 1)}°, α=${formatNum(Number(optPoint.alphaDeg), 1)}° (${optCardinalTag})`
-        : `★ ÓPTIMO: β=${formatNum(Number(optPoint.betaDeg), 1)}°, α=${formatNum(Number(optPoint.alphaDeg), 1)}° (${optCardinalTag})`;
-      ctx!.font = 'bold 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      const optLabel = isCompact
+        ? `★ ${isEn ? 'OPT' : 'ÓPT'}: β=${formatNum(Number(optPoint.betaDeg), 0, false)}°, α=${formatNum(Number(optPoint.alphaDeg), 0, false)}°`
+        : (isEn
+            ? `★ OPTIMAL: β=${formatNum(Number(optPoint.betaDeg), 1)}°, α=${formatNum(Number(optPoint.alphaDeg), 1)}° (${optCardinalTag})`
+            : `★ ÓPTIMO: β=${formatNum(Number(optPoint.betaDeg), 1)}°, α=${formatNum(Number(optPoint.alphaDeg), 1)}° (${optCardinalTag})`);
+      ctx!.font = `bold ${isCompact ? 9 : 10}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
       const textMetrics = ctx!.measureText(optLabel);
-      const bW = textMetrics.width + 12;
-      const bH = 18;
-      const bX = Math.min(padLeft + plotW - bW - 4, Math.max(padLeft + 4, optXY.x - bW / 2));
-      const bY = optXY.y > padTop + 30 ? optXY.y - 22 : optXY.y + 12;
+      const bW = Math.min(plotW - 4, textMetrics.width + 12);
+      const bH = isCompact ? 16 : 18;
+      const bX = Math.max(padLeft + 2, Math.min(padLeft + plotW - bW - 2, optXY.x - bW / 2));
+      const bY = optXY.y > padTop + 26 ? optXY.y - (bH + 4) : optXY.y + 10;
 
       ctx!.fillStyle = 'rgba(11, 19, 41, 0.90)';
       ctx!.strokeStyle = '#0284c7';
@@ -1041,10 +1038,10 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       ctx!.fillStyle = '#38bdf8';
       ctx!.textAlign = 'left';
       ctx!.textBaseline = 'middle';
-      ctx!.fillText(optLabel, bX + 6, bY + bH / 2);
+      ctx!.fillText(optLabel, bX + 6, bY + bH / 2, bW - 10);
 
       // Highlight Current Evaluated Point (Interactive Crosshair Reticle)
-      const selXY = coordsToXY(evaluatedBeta, evaluatedAlpha, plotW, plotH);
+      const selXY = coordsToXY(evaluatedBeta, evaluatedAlpha, plotW, plotH, padLeft, padTop);
       const isAtCanonicalOpt =
         Math.abs(evaluatedBeta - Math.round(optPoint.betaDeg)) < 0.5 &&
         Math.abs(evaluatedAlpha - Math.round(optPoint.alphaDeg)) < 0.5;
@@ -1089,28 +1086,32 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       ctx!.arc(selXY.x, selXY.y, 3, 0, Math.PI * 2);
       ctx!.fill();
 
-      // Floating reticle badge with exact values (offset smoothly if near optimal badge to prevent overlap)
-      const reticleLabel = `β = ${evaluatedBeta}°, α = ${evaluatedAlpha > 0 ? '+' : ''}${evaluatedAlpha}° | ${isEn ? 'Loss' : 'Pérdida'}: ${formatPercent(evaluatedLoss, 1)} (${formatNum(evaluatedRad, 2)} ${isEn ? 'kWh/m²/day' : 'kWh/m²/d'})`;
-      ctx!.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      // Floating reticle badge with exact values (clamped strictly inside plot bounds)
+      const reticleLabel = isCompact
+        ? `β=${evaluatedBeta}°, α=${evaluatedAlpha > 0 ? '+' : ''}${evaluatedAlpha}° | -${formatPercent(evaluatedLoss, 1)} (${formatNum(evaluatedRad, 2)})`
+        : `β = ${evaluatedBeta}°, α = ${evaluatedAlpha > 0 ? '+' : ''}${evaluatedAlpha}° | ${isEn ? 'Loss' : 'Pérdida'}: ${formatPercent(evaluatedLoss, 1)} (${formatNum(evaluatedRad, 2)} ${isEn ? 'kWh/m²/day' : 'kWh/m²/d'})`;
+      ctx!.font = `bold ${isCompact ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
       const reticleMetrics = ctx!.measureText(reticleLabel);
-      const rW = reticleMetrics.width + 16;
-      const rH = 22;
-      let rX = selXY.x + 14;
+      const rW = Math.min(plotW - 4, reticleMetrics.width + (isCompact ? 12 : 16));
+      const rH = isCompact ? 18 : 22;
+      let rX = selXY.x + 12;
       let rY = selXY.y - rH - 8;
 
-      if (rX + rW > padLeft + plotW) rX = selXY.x - rW - 14;
-      if (rY < padTop + 4) rY = selXY.y + 12;
+      if (rX + rW > padLeft + plotW - 2) rX = selXY.x - rW - 12;
+      rX = Math.max(padLeft + 2, Math.min(padLeft + plotW - rW - 2, rX));
+      if (rY < padTop + 2) rY = selXY.y + 10;
 
       // Avoid colliding with the optimal badge [bX, bY, bW, bH]
       const overlapsOptX = rX < bX + bW + 4 && rX + rW > bX - 4;
       const overlapsOptY = rY < bY + bH + 4 && rY + rH > bY - 4;
       if (overlapsOptX && overlapsOptY) {
-        if (selXY.y + 14 + rH <= padTop + plotH - 2) {
-          rY = Math.max(selXY.y + 12, bY + bH + 6);
+        if (selXY.y + 12 + rH <= padTop + plotH - 2) {
+          rY = Math.max(selXY.y + 10, bY + bH + 4);
         } else {
-          rY = Math.max(padTop + 4, bY - rH - 6);
+          rY = Math.max(padTop + 2, bY - rH - 4);
         }
       }
+      rY = Math.max(padTop + 2, Math.min(padTop + plotH - rH - 2, rY));
 
       ctx!.fillStyle = 'rgba(15, 23, 42, 0.94)';
       ctx!.strokeStyle = '#ffffff';
@@ -1123,7 +1124,7 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       ctx!.fillStyle = '#f8fafc';
       ctx!.textAlign = 'left';
       ctx!.textBaseline = 'middle';
-      ctx!.fillText(reticleLabel, rX + 8, rY + rH / 2);
+      ctx!.fillText(reticleLabel, rX + (isCompact ? 6 : 8), rY + rH / 2, rW - 10);
 
       ctx!.restore();
     }
@@ -1372,8 +1373,8 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       if (!hud) return;
       hud.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div style="min-width: 0; flex: 1 1 200px;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <span style="font-size: 1rem; font-weight: 800; color: var(--text-main);">
                 ${isEn ? 'Evaluated Point Inspector (1° Granularity)' : 'Inspector de Punto Evaluado (Resolución 1°)'}
               </span>
@@ -1393,7 +1394,7 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0.85rem;">
           <!-- Angular Position -->
           <div style="background: var(--bg-card-hover, rgba(0,0,0,0.03)); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
             <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase;">
@@ -1439,16 +1440,16 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       `;
     }
 
-    function setEvaluatedPoint(beta: number, alpha: number) {
+    function setEvaluatedPoint(beta: number, alpha: number, syncInputs: boolean = true) {
       evaluatedBeta = Math.max(0, Math.min(90, Math.round(beta)));
       evaluatedAlpha = Math.max(minAlphaGrid, Math.min(maxAlphaGrid, Math.round(alpha)));
       hasUserSelectedPoint = true;
 
-      // Update inputs and sliders
-      if (sliderBeta) sliderBeta.value = String(evaluatedBeta);
-      if (inputBeta) inputBeta.value = String(evaluatedBeta);
-      if (sliderAlpha) sliderAlpha.value = String(evaluatedAlpha);
-      if (inputAlpha) inputAlpha.value = String(evaluatedAlpha);
+      // Update inputs
+      if (syncInputs) {
+        if (inputBeta) inputBeta.value = String(evaluatedBeta);
+        if (inputAlpha) inputAlpha.value = String(evaluatedAlpha);
+      }
 
       renderCanvas();
       updateInspectorHUD();
@@ -1459,8 +1460,8 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
       const rect = canvas!.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      const { plotW, plotH } = getPlotDimensions();
-      const { beta, alpha } = xyToCoords(x, y, plotW, plotH);
+      const { plotW, plotH, padLeft, padTop } = getPlotDimensions();
+      const { beta, alpha } = xyToCoords(x, y, plotW, plotH, padLeft, padTop);
       setEvaluatedPoint(beta, alpha);
     }
 
@@ -1487,19 +1488,25 @@ export function renderCaptureLossMapSection(props: CaptureLossMapSectionProps): 
     canvas.addEventListener('pointerup', stopDragging);
     canvas.addEventListener('pointercancel', stopDragging);
 
-    // Sliders and Inputs listeners
-    sliderBeta?.addEventListener('input', () => {
-      setEvaluatedPoint(parseInt(sliderBeta.value, 10) || 0, evaluatedAlpha);
+    // Textboxes listeners
+    inputBeta?.addEventListener('input', () => {
+      const parsed = parseInt(inputBeta.value, 10);
+      if (!isNaN(parsed)) {
+        setEvaluatedPoint(parsed, evaluatedAlpha, false);
+      }
     });
     inputBeta?.addEventListener('change', () => {
-      setEvaluatedPoint(parseInt(inputBeta.value, 10) || 0, evaluatedAlpha);
+      setEvaluatedPoint(parseInt(inputBeta.value, 10) || 0, evaluatedAlpha, true);
     });
 
-    sliderAlpha?.addEventListener('input', () => {
-      setEvaluatedPoint(evaluatedBeta, parseInt(sliderAlpha.value, 10) || 0);
+    inputAlpha?.addEventListener('input', () => {
+      const parsed = parseInt(inputAlpha.value, 10);
+      if (!isNaN(parsed)) {
+        setEvaluatedPoint(evaluatedBeta, parsed, false);
+      }
     });
     inputAlpha?.addEventListener('change', () => {
-      setEvaluatedPoint(evaluatedBeta, parseInt(inputAlpha.value, 10) || 0);
+      setEvaluatedPoint(evaluatedBeta, parseInt(inputAlpha.value, 10) || 0, true);
     });
 
     // Toggle 1% isolines ON / OFF

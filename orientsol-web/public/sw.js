@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orientsol-cache-v10';
+const CACHE_NAME = 'orientsol-cache-v11';
 
 const ASSETS_TO_CACHE = [
   './manifest.webmanifest',
