@@ -459,9 +459,10 @@ export async function generateOrientSolPDFReport(
   const pageHeight = doc.internal.pageSize.getHeight();
   const optAngle = res.optimalAnnual.optimalTiltDeg;
   const peakKw = options?.peakPowerKw ?? solarSyncState.getPeakPowerKw() ?? 5.0;
-  const pr = options?.performanceRatio ?? 0.80;
+  const pr = options?.performanceRatio ?? solarSyncState.getPerformanceRatio() ?? 0.80;
   const tonc = options?.tonc ?? solarSyncState.getTonc() ?? 47.0;
-  const coefTemp = options?.coefTemp ?? solarSyncState.getCoefTemp() ?? -0.0035;
+  // Align default gamma with solarCalculationBridge.ts / energy_yield.py (-0.004 1/°C) so Chapters 1-4 match exactly
+  const coefTemp = options?.coefTemp ?? -0.004;
 
   // Exact Timestamp
   const now = new Date();
@@ -1168,7 +1169,13 @@ export async function generateOrientSolPDFReport(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(4, 120, 87);
-  doc.text(isEn ? 'PRODUCED PV ENERGY (OSTERWALD)' : 'ENERGÍA FV GENERADA (OSTERWALD)', 112, bmY + 6);
+  doc.text(
+    isEn
+      ? `PRODUCED PV ENERGY (OSTERWALD • PR ${formatNum(pr * 100, 0)}%)`
+      : `ENERGÍA FV GENERADA (OSTERWALD • PR ${formatNum(pr * 100, 0)}%)`,
+    112,
+    bmY + 6
+  );
   doc.setFontSize(14);
   doc.text(`${formatInt(res.energyYield.producida.osterwald.annualKwh)} kWh/${isEn ? 'yr' : 'año'}`, 112, bmY + 16);
   doc.setFont('helvetica', 'normal');
@@ -1617,19 +1624,40 @@ export async function generateOrientSolPDFReport(
   const ins1Y = c2BoxY + c1H + 6;
   const radAnnMax = Math.max(...res.optimalAnnual.monthlyDailyKwh);
   const radAnnMin = Math.min(...res.optimalAnnual.monthlyDailyKwh);
-  const thermLossKwh = Math.abs(Math.round(res.energyYield.producida.osterwald.thermalLossKwh));
-  const thermLossPct = formatNum(Math.abs(res.energyYield.producida.osterwald.thermalLossPct), 2);
+  const coldMonthIdxs = res.latitude >= 0 ? [0, 1, 9, 10, 11] : [3, 4, 5, 6, 7];
+  const maxColdGainPct = Math.max(
+    ...coldMonthIdxs.map((idx) => {
+      const gh = res.horizontal.gdm0[idx] || 0;
+      const go = res.optimalAnnual.monthlyDailyKwh[idx] || 0;
+      return gh > 0 ? ((go - gh) / gh) * 100 : 0;
+    })
+  );
+  const rawThermLossKwh = res.energyYield.producida.osterwald.thermalLossKwh;
+  const rawThermLossPct = res.energyYield.producida.osterwald.thermalLossPct;
+  const absThermLossKwh = Math.abs(Math.round(rawThermLossKwh));
+  const absThermLossPct = formatNum(Math.abs(rawThermLossPct), 2);
+  const gammaPctStr = formatNum(coefTemp * 100, 2);
+  const meanTc24hStr = formatNum(res.temperatures.cellOperating.meanCellTempOptimalC, 1);
+  const peakTcStr = formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1);
+  const thermalEffectEn =
+    rawThermLossKwh >= 0
+      ? `net annual thermal losses reach -${formatInt(absThermLossKwh)} kWh/yr (-${absThermLossPct}%)`
+      : `because the 24 h equivalent mean cell temperature (${meanTc24hStr}°C) stays below 25°C STC over the year, the annual net thermal balance is slightly favorable (+${formatInt(absThermLossKwh)} kWh/yr, +${absThermLossPct}%) despite summer midday derating`;
+  const thermalEffectEs =
+    rawThermLossKwh >= 0
+      ? `las pérdidas térmicas netas anuales ascienden a -${formatInt(absThermLossKwh)} kWh/año (-${absThermLossPct}%)`
+      : `al situarse la temperatura media equivalente de célula 24 h (${meanTc24hStr}°C) por debajo de 25°C STC en el cómputo anual, el balance térmico neto resulta ligeramente favorable (+${formatInt(absThermLossKwh)} kWh/año, +${absThermLossPct}%) pese a la penalización estival al mediodía`;
 
   drawInsightBox(
     isEn ? 'KEY TECHNICAL INSIGHTS: SOLAR DYNAMICS & THERMAL BEHAVIOR' : 'INSIGHTS TÉCNICOS DESTACADOS: DINÁMICA SOLAR Y COMPORTAMIENTO TÉRMICO',
     isEn
       ? [
-          `Seasonal Variation & Leveling: Incident solar resource exhibits marked seasonality (peak ${formatNum(radAnnMax, 2)} kWh/m²/d vs ${formatNum(radAnnMin, 2)} kWh/m²/d in December). Angular adaptation in autumn and winter boosts collection by up to +40% over a horizontal plane, bridging the seasonal electricity generation gap.`,
-          `Thermal Derating from Cell Heating: During summer, operating cell temperature reaches means of ${formatNum(res.temperatures.cellOperating.meanCellTempOptimalC, 1)}°C (peak ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C). With gamma = -0.40%/°C, thermal losses reach -${formatInt(thermLossKwh)} kWh/yr (-${thermLossPct}%), making spring months (April-May) achieve the highest net electrical efficiency.`,
+          `Seasonal Variation & Leveling: Incident solar resource exhibits marked seasonality (peak ${formatNum(radAnnMax, 2)} kWh/m²/d vs ${formatNum(radAnnMin, 2)} kWh/m²/d minimum). Fixed optimal tilting boosts autumn-winter capture by up to +${formatNum(Math.max(0, maxColdGainPct), 1)}% over a horizontal plane, bridging the seasonal electricity generation gap.`,
+          `Thermal Behavior & Cell Temperature: Under the 24 h equivalent irradiance model (PR = ${formatNum(pr * 100, 0)}%, gamma = ${gammaPctStr}%/°C), annual mean cell temperature is ${meanTc24hStr}°C with summer midday peaks of ${peakTcStr}°C; ${thermalEffectEn}.`,
         ]
       : [
-          `Variación Estacional y Nivelación: El recurso solar incidente presenta una acusada estacionalidad (pico estival de ${formatNum(radAnnMax, 2)} kWh/m²/d vs ${formatNum(radAnnMin, 2)} kWh/m²/d en invierno). La adaptación angular en otoño e invierno incrementa la captación hasta un +40% respecto a superficie horizontal, reduciendo la brecha estacional de generación eléctrica.`,
-          `Derating Térmico por Calentamiento de Célula: Durante el estío, la temperatura de célula operativa alcanza medias de ${formatNum(res.temperatures.cellOperating.meanCellTempOptimalC, 1)}°C (pico de ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C). Con gamma = -0,40%/°C, las pérdidas térmicas ascienden a -${formatInt(thermLossKwh)} kWh/año (-${thermLossPct}%), haciendo que los meses primaverales (abril-mayo) presenten la mayor eficiencia neta.`,
+          `Variación Estacional y Nivelación: El recurso solar incidente presenta una acusada estacionalidad (pico de ${formatNum(radAnnMax, 2)} kWh/m²/d frente a un mínimo de ${formatNum(radAnnMin, 2)} kWh/m²/d). La inclinación fija óptima incrementa la captación en otoño-invierno hasta un +${formatNum(Math.max(0, maxColdGainPct), 1)}% respecto al plano horizontal, reduciendo la brecha estacional.`,
+          `Comportamiento Térmico de la Célula: Bajo irradiancia media equivalente 24 h (PR = ${formatNum(pr * 100, 0)}%, gamma = ${gammaPctStr}%/°C), la temperatura media anual de célula es de ${meanTc24hStr}°C con picos estivales de mediodía de ${peakTcStr}°C; ${thermalEffectEs}.`,
         ],
     20,
     ins1Y,
@@ -1733,10 +1761,38 @@ export async function generateOrientSolPDFReport(
         ? ((activeAnnualTotalKwh_c - horizAnnualTotalKwh_c) / horizAnnualTotalKwh_c) * 100
         : 0.0;
 
-    const pvMonthly_c = pvMonthly.map((pv, i) => {
-      const gGlob = res.optimalAnnual.monthlyDailyKwh[i] || 1;
-      return (radAct_c[i] / gGlob) * pv;
-    });
+    // Compute exact Osterwald monthly PV yield with PR for the active study so Chapters 2, 3, and 4 match 100%
+    const radActGlobal: number[] =
+      studyType === 'monthly'
+        ? res.monthlyOptimum12.monthlyDailyKwh
+        : studyType === 'seasonal'
+        ? res.seasonal.monthlyDailyKwh
+        : studyType === 'polar'
+        ? res.tracking.polarAxis.monthlyDailyKwh
+        : studyType === 'azimuthal'
+        ? res.tracking.azimuthalAxis.monthlyDailyKwh
+        : studyType === 'horizontal'
+        ? res.tracking.horizontalAxis.monthlyDailyKwh
+        : studyType === 'dual'
+        ? res.tracking.dualAxis.monthlyDailyKwh
+        : res.optimalAnnual.monthlyDailyKwh;
+
+    const activeGlobalOst = calculateOsterwaldEnergy(
+      res.horizontal.gdm0,
+      radActGlobal,
+      res.temperatures.ambient.monthlyMeanC,
+      peakKw,
+      coefTemp,
+      tonc
+    );
+    const pvMonthlyActiveGlobal = activeGlobalOst.e_mes.map((v) => v * pr);
+    const pvMonthly_c =
+      comp === 'global'
+        ? pvMonthlyActiveGlobal
+        : pvMonthlyActiveGlobal.map((pv, i) => {
+            const gGlob = radActGlobal[i] || 1;
+            return (radAct_c[i] / gGlob) * pv;
+          });
 
     if (studyType === 'comparative') {
       // -------------------------------------------------------------
@@ -2462,15 +2518,20 @@ export async function generateOrientSolPDFReport(
                   `Reflexión del Albedo del Terreno: Radiación reflejada por el suelo según reflectividad rho y factor de forma (1 - cos(beta))/2.`,
                   `Dependencia de Inclinación: Nula en plano horizontal (0°) y creciente con la inclinación, aportando +${formatInt(Math.round(activeAnnualTotalKwh_c))} kWh/m²·año en ${res.locationName}.`
                 ])
-          : (isEn
-              ? [
-                  `Seasonal Adaptation of Optimal Tilt: Solar declination varies between delta = -23.45° and +23.45°. Monthly tilt reaches 58°-60° in winter and 0°-4° in summer.`,
-                  `Gain Comparison vs Annual Fixed: Optimization provides a net energy boost of +${formatPercent(gainVsOpt_c, 2)} (+${formatInt(Math.max(0, Math.round(activeAnnualTotalKwh_c - optAnnualTotalKwh_c)))} kWh/m²·yr) compared to annual fixed tilt (${formatAngle(optAngle, 1)}).`
-                ]
-              : [
-                  `Adaptación Estacional del Ángulo Óptimo: La declinación solar varía entre delta = -23,45° y +23,45°. En invierno el ángulo alcanza 58°-60° en ${res.locationName} y en verano 0°-4°.`,
-                  `Comparativa de Ganancia frente a Fijo Anual: La optimización proporciona un incremento neto de energía del +${formatPercent(gainVsOpt_c, 2)} (+${formatInt(Math.max(0, Math.round(activeAnnualTotalKwh_c - optAnnualTotalKwh_c)))} kWh/m²·año) frente a la inclinación fija anual de ${formatAngle(optAngle, 1)}.`
-                ]);
+          : (() => {
+              const mTilts = res.monthlyOptimum12?.optimalTiltsDeg ?? [optAngle];
+              const maxMthTilt = Math.max(...mTilts);
+              const minMthTilt = Math.min(...mTilts);
+              return isEn
+                ? [
+                    `Seasonal Adaptation of Optimal Tilt: Solar declination varies between delta = -23.45° and +23.45°. Monthly optimal tilt in ${res.locationName} spans from ${minMthTilt}° in summer to ${maxMthTilt}° in winter.`,
+                    `Gain Comparison vs Annual Fixed: Optimization provides a net energy boost of +${formatPercent(gainVsOpt_c, 2)} (+${formatInt(Math.max(0, Math.round(activeAnnualTotalKwh_c - optAnnualTotalKwh_c)))} kWh/m²·yr) compared to annual fixed tilt (${formatAngle(optAngle, 1)}).`
+                  ]
+                : [
+                    `Adaptación Estacional del Ángulo Óptimo: La declinación solar varía entre delta = -23,45° y +23,45°. En ${res.locationName}, el ángulo óptimo mensual oscila entre ${minMthTilt}° en verano y ${maxMthTilt}° en invierno.`,
+                    `Comparativa de Ganancia frente a Fijo Anual: La optimización proporciona un incremento neto de energía del +${formatPercent(gainVsOpt_c, 2)} (+${formatInt(Math.max(0, Math.round(activeAnnualTotalKwh_c - optAnnualTotalKwh_c)))} kWh/m²·año) frente a la inclinación fija anual de ${formatAngle(optAngle, 1)}.`
+                  ];
+            })();
 
       drawInsightBox(
         isEn
@@ -2515,7 +2576,7 @@ export async function generateOrientSolPDFReport(
 
     const tempAmb = res.temperatures.ambient.monthlyMeanC;
 
-    const energyData = calculateOsterwaldEnergy(
+    const rawEnergyData = calculateOsterwaldEnergy(
       radHoriz,
       radStudy,
       tempAmb,
@@ -2523,6 +2584,15 @@ export async function generateOrientSolPDFReport(
       coefTemp,
       tonc
     );
+    // Apply system Performance Ratio (PR) so Chapter 3 matches Chapters 1, 2, and 4 consistently
+    const energyData = {
+      e0_mes: rawEnergyData.e0_mes.map((v) => v * pr),
+      e_mes: rawEnergyData.e_mes.map((v) => v * pr),
+      ganancia_mes: rawEnergyData.ganancia_mes.map((v) => v * pr),
+      e0_anual: rawEnergyData.e0_anual * pr,
+      e_anual: rawEnergyData.e_anual * pr,
+      ganancia_anual: rawEnergyData.ganancia_anual * pr,
+    };
 
     const seasonalData = res.seasonal;
     const fixedOri = res.latitude >= 0 ? 0.0 : 180.0;
@@ -2579,7 +2649,13 @@ export async function generateOrientSolPDFReport(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(5.8);
     doc.setTextColor(100, 116, 139);
-    doc.text(isEn ? 'Monocrystalline Silicon' : 'Silicio Monocristalino', 24, seCardY + 17.2);
+    doc.text(
+      isEn
+        ? `Monocrystalline Si • PR = ${formatNum(pr * 100, 0)}%`
+        : `Silicio Monocristalino • PR = ${formatNum(pr * 100, 0)}%`,
+      24,
+      seCardY + 17.2
+    );
 
     // Card 2: Coeficiente Térmico
     const se2X = 20 + seCardW + cardGap;
@@ -2881,7 +2957,7 @@ export async function generateOrientSolPDFReport(
         { text: 'C', isSub: true, color: [71, 85, 105] },
         { text: ' = T', color: [71, 85, 105] },
         { text: 'amb', isSub: true, color: [71, 85, 105] },
-        { text: ` + [(TONC - 20) / 800] · G   •   E = integral p(t) dt`, color: [71, 85, 105] }
+        { text: ` + [(TONC - 20) / 800] · G   •   E = PR · integral p(t) dt`, color: [71, 85, 105] }
       ],
       26,
       btmBoxY + 16.5,
@@ -3062,18 +3138,32 @@ export async function generateOrientSolPDFReport(
     cur8Y += 5.0;
   });
 
-  // Insights Box on 8 surfaces
+  // Insights Box on 8 surfaces (100% dynamic from res.surfaceComparison)
   const ins3Y = cur8Y + 8;
+  const sPolar = res.surfaceComparison.find((s) => s.key === 'tracking_1axis_polar');
+  const sDual = res.surfaceComparison.find((s) => s.key === 'tracking_2axis_dual');
+  const sSeasonal = res.surfaceComparison.find((s) => s.key === 'fixed_seasonal_4');
+  const sAnnual = res.surfaceComparison.find((s) => s.key === 'fixed_optimal_annual');
+  const sMonthly = res.surfaceComparison.find((s) => s.key === 'fixed_monthly_12');
+
+  const polarAnn = Math.round(sPolar?.annualRadiationKwhM2 ?? 0);
+  const dualAnn = Math.round(sDual?.annualRadiationKwhM2 ?? 0);
+  const polarGainH = sPolar?.gainOverHorizontalPct ?? 0;
+  const polarVsDualPct = dualAnn > 0 ? (polarAnn / dualAnn) * 100 : 0;
+  const seasGainH = sSeasonal?.gainOverHorizontalPct ?? 0;
+  const annGainH = sAnnual?.gainOverHorizontalPct ?? 0;
+  const mthExtraOverSeas = (sMonthly?.gainOverHorizontalPct ?? 0) - seasGainH;
+
   drawInsightBox(
     isEn ? 'KEY TECHNICAL INSIGHTS: SOLAR TRACKING VS FIXED TOPOLOGIES' : 'INSIGHTS TÉCNICOS DESTACADOS: SEGUIMIENTO SOLAR VS SUPERFICIES FIJAS',
     isEn
       ? [
-          `1-Axis Polar Tracking Performance: Polar tracking achieves 2,379 kWh/m²·yr (+39.20% over horizontal), representing 97.4% of the energy collected by dual-axis tracking (2,442 kWh/m²·yr). Given its lower electromechanical cost and fewer moving parts, it delivers the optimal techno-economic return.`,
-          `Investment Comparison on Fixed Structures: Seasonal tilt with 4 manual adjustments (+13.44%) substantially increases capture compared to annual fixed (+9.16%). 12 monthly adjustments only add a modest +1.26% extra, making 4 adjustments per year the ideal operational balance between maintenance effort and energy gain.`,
+          `1-Axis Polar Tracking Performance: Polar tracking achieves ${formatInt(polarAnn)} kWh/m²·yr (+${formatNum(polarGainH, 2)}% over horizontal), representing ${formatNum(polarVsDualPct, 1)}% of the energy collected by dual-axis tracking (${formatInt(dualAnn)} kWh/m²·yr). Given its lower electromechanical cost and fewer moving parts, it delivers an optimal techno-economic balance.`,
+          `Investment Comparison on Fixed Structures: Seasonal tilt with 4 manual adjustments (+${formatNum(seasGainH, 2)}%) increases capture compared to annual fixed (+${formatNum(annGainH, 2)}%). Moving to 12 monthly adjustments only adds +${formatNum(Math.max(0, mthExtraOverSeas), 2)} percentage points extra, making 4 adjustments per year an effective operational balance.`,
         ]
       : [
-          `Rendimiento del Seguimiento Polar a 1 Eje: El seguimiento polar alcanza 2.379 kWh/m²·año (+39,20% sobre horizontal), lo que equivale al 97,4% de la energía captada por el seguidor a dos ejes (2.442 kWh/m²·año). Debido a su menor coste electromecánico y menor número de accionamientos móviles, representa la solución óptima en rentabilidad técnico-económica.`,
-          `Comparativa de Inversión en Superficies Fijas: La inclinación fija estacional con 4 ajustes manuales (+13,44%) incrementa sustancialmente la captación respecto a la fija anual (+9,16%). Los 12 ajustes mensuales solo suman un modesto +1,26% adicional, por lo que operacionalmente 4 ajustes al año maximizan la relación beneficio/mantenimiento.`,
+          `Rendimiento del Seguimiento Polar a 1 Eje: El seguimiento polar alcanza ${formatInt(polarAnn)} kWh/m²·año (+${formatNum(polarGainH, 2)}% sobre horizontal), lo que equivale al ${formatNum(polarVsDualPct, 1)}% de la energía captada por el seguidor a dos ejes (${formatInt(dualAnn)} kWh/m²·año). Debido a su menor coste electromecánico y menor número de accionamientos móviles, representa una solución óptima en rentabilidad técnico-económica.`,
+          `Comparativa de Inversión en Superficies Fijas: La inclinación fija estacional con 4 ajustes manuales (+${formatNum(seasGainH, 2)}%) incrementa la captación respecto a la fija anual (+${formatNum(annGainH, 2)}%). Los 12 ajustes mensuales solo suman +${formatNum(Math.max(0, mthExtraOverSeas), 2)} puntos porcentuales adicionales, por lo que 4 ajustes al año optimizan la relación beneficio/mantenimiento.`,
         ],
     20,
     ins3Y,
@@ -3252,18 +3342,50 @@ export async function generateOrientSolPDFReport(
   doc.text(isEn ? '90° (Vertical)' : '90° (Vertical)', 23, mapBoxY + 6);
   doc.text(isEn ? '0° (Horizontal)' : '0° (Horizontal)', 23, mapBoxY + mapH - 7);
 
-  // Insights box on CTE
+  // Insights box on CTE (dynamically computed from res.captureLossMap)
   const ins4Y = mapBoxY + mapH + 6;
+  const lmBetas = res.captureLossMap.betasDeg || [];
+  const lmAlphas = res.captureLossMap.alphasDeg || [];
+  const lmMatrix = res.captureLossMap.lossPercentageMatrix || [];
+  let betaMin10 = 90;
+  let betaMax10 = 0;
+  let alphaMax10 = 0;
+  let alphaMax20 = 0;
+  for (let bi = 0; bi < lmBetas.length; bi++) {
+    const row = lmMatrix[bi];
+    if (!row) continue;
+    for (let ai = 0; ai < lmAlphas.length; ai++) {
+      const lossVal = row[ai];
+      if (lossVal <= 10.0) {
+        if (lmBetas[bi] < betaMin10) betaMin10 = lmBetas[bi];
+        if (lmBetas[bi] > betaMax10) betaMax10 = lmBetas[bi];
+        const absA = Math.abs(lmAlphas[ai]);
+        if (absA > alphaMax10) alphaMax10 = absA;
+      }
+      if (lossVal <= 20.0) {
+        const absA = Math.abs(lmAlphas[ai]);
+        if (absA > alphaMax20) alphaMax20 = absA;
+      }
+    }
+  }
+  if (betaMin10 > betaMax10) {
+    betaMin10 = Math.max(0, optAngle - 15);
+    betaMax10 = Math.min(90, optAngle + 15);
+  }
+  if (alphaMax10 === 0) alphaMax10 = 25;
+  if (alphaMax20 === 0) alphaMax20 = 60;
+  const genPctStr = formatPercent(res.captureLossMap.cteZones.generalPctCompliant, 1);
+
   drawInsightBox(
     isEn ? 'KEY TECHNICAL INSIGHTS: CTE DB-HE4 REGULATORY COMPLIANCE' : 'INSIGHTS TÉCNICOS DESTACADOS: CUMPLIMIENTO REGLAMENTARIO CTE DB-HE4',
     isEn
       ? [
-          `Architectural Integration Tolerance: For rooftop and facade installations, DB-HE4 allows up to 20% (superposition) and 40% (architectural integration) capture losses. This permits orienting collectors up to +/-60° azimuth from south within Spanish regulatory limits.`,
-          `Optimal Design Window for General Limit (Loss <= 10%): The optimal window for utility-scale ground or flat-roof arrays corresponds to the green domain (Tilt between 18° and 48°, Azimuth between -25° and +25°), securing over 90% of maximum potential solar yield.`,
+          `Architectural Integration Tolerance: Under the reference DB-HE4 (2006) thresholds, rooftop and facade arrays allow up to 20% (superposition) and 40% (architectural integration) capture losses, permitting azimuth deviations up to +/-${Math.round(alphaMax20)}° in ${res.locationName}.`,
+          `Optimal Design Window for General Limit (Loss <= 10%): Covering ${genPctStr} of the evaluated angular domain, the green compliance zone spans tilts from ${Math.round(betaMin10)}° to ${Math.round(betaMax10)}° and azimuths within +/-${Math.round(alphaMax10)}°, securing over 90% of maximum potential solar yield.`,
         ]
       : [
-          `Tolerancia de Integración Arquitectónica: Para instalaciones en cubiertas y fachadas existentes, el DB-HE4 admite hasta un 20% (superposición) y 40% (integración arquitectónica) de pérdidas. Esto permite desviar los captadores hasta +/-60° azimutales respecto al sur con una penalización admisible dentro de los estándares legales españoles.`,
-          `Ventana de Inclinación para Límite General (Pérdida <= 10%): El diseño óptimo para grandes generadores o instalaciones en suelo queda circunscrito al elipsoide verde (Inclinación entre 18° y 48°, Orientación entre -25° y +25°), asegurando captar más del 90% del recurso solar potencial disponible.`,
+          `Tolerancia de Integración Arquitectónica: Bajo los umbrales de referencia del antiguo CTE DB-HE4 (2006), se admiten pérdidas de hasta el 20% (superposición) y 40% (integración arquitectónica), permitiendo desviaciones azimutales de hasta +/-${Math.round(alphaMax20)}° en ${res.locationName}.`,
+          `Ventana de Diseño para Límite General (Pérdida <= 10%): Con una cobertura del ${genPctStr} del espacio angular evaluado, el dominio verde abarca inclinaciones entre ${Math.round(betaMin10)}° y ${Math.round(betaMax10)}° y desviaciones azimutales de hasta +/-${Math.round(alphaMax10)}°, asegurando más del 90% del recurso solar potencial.`,
         ],
     20,
     ins4Y,
@@ -3688,18 +3810,26 @@ export async function generateOrientSolPDFReport(
     curDtY += 5.0;
   });
 
-  // Insights box on tilt curve
+  // Insights box on tilt curve (100% dynamic so it matches Discrete Tilt Benchmark Matrix exactly)
   const ins5Y = curDtY + 6;
+  const val90Deg = radCurve1to90[89] ?? 0;
+  const loss90OptPct = maxRadOptVal > 0 ? ((maxRadOptVal - val90Deg) / maxRadOptVal) * 100 : 0;
+  const platMinDeg = Math.max(1, optClamped - 10);
+  const platMaxDeg = Math.min(90, optClamped + 10);
+  const platVals = radCurve1to90.slice(platMinDeg - 1, platMaxDeg);
+  const platMinCapturePct =
+    maxRadOptVal > 0 && platVals.length > 0 ? (Math.min(...platVals) / maxRadOptVal) * 100 : 98.0;
+
   drawInsightBox(
     isEn ? 'KEY TECHNICAL INSIGHTS: ANGULAR SENSITIVITY' : 'INSIGHTS TÉCNICOS DESTACADOS: SENSIBILIDAD ANGULAR Y MESETA DE TOLERANCIA',
     isEn
       ? [
-          `Angular Tolerance Plateau: The annual radiation curve exhibits a broad convex plateau around optimum (Tilt = ${optAngle}°). Tilts between 20° and 40° capture over 98.8% of maximum potential resource, offering generous construction tolerance for standard roof pitches.`,
-          `Accelerated Drop at Steep Angles: For inclinations above 60°, radiation capture drops sharply (up to -28% at 90° compared to optimum) due to reduced direct beam projection during peak summer insolation.`,
+          `Angular Tolerance Plateau: The annual radiation curve exhibits a broad convex plateau around optimum (Tilt = ${optAngle}°). Tilts between ${platMinDeg}° and ${platMaxDeg}° capture at least ${formatNum(platMinCapturePct, 1)}% of maximum potential resource, offering generous construction tolerance for standard roof pitches.`,
+          `Accelerated Drop at Steep Angles: For inclinations above 60°, radiation capture drops sharply (reaching -${formatNum(loss90OptPct, 2)}% at 90° compared to the optimal tilt) due to reduced direct beam projection during peak summer insolation.`,
         ]
       : [
-          `Meseta de Tolerancia Angular: La curva anual de radiación exhibe una amplia meseta convexa en torno al óptimo (Inclinación = ${optAngle}°). Inclinaciones en el rango de 20° a 40° capturan más del 98,8% del recurso máximo potencial, permitiendo una gran tolerancia constructiva para adaptarse a pendientes de tejados estándar.`,
-          `Caída Acelerada en Inclinaciones Elevadas: Para inclinaciones superiores a 60°, la captación desciende rápidamente (hasta un -28% a 90° frente a la óptima), debido a la reducción del factor de visión directa durante los meses estivales de mayor insolación.`,
+          `Meseta de Tolerancia Angular: La curva anual de radiación exhibe una amplia meseta convexa en torno al óptimo (Inclinación = ${optAngle}°). Inclinaciones en el rango de ${platMinDeg}° a ${platMaxDeg}° capturan al menos el ${formatNum(platMinCapturePct, 1)}% del recurso máximo potencial, permitiendo una amplia tolerancia constructiva en pendientes de tejados estándar.`,
+          `Caída Acelerada en Inclinaciones Elevadas: Para inclinaciones superiores a 60°, la captación desciende rápidamente (alcanzando un -${formatNum(loss90OptPct, 2)}% a 90° frente a la posición óptima), debido a la reducción del factor de visión directa durante los meses estivales de mayor insolación.`,
         ],
     20,
     ins5Y,

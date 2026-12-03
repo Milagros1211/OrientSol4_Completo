@@ -316,34 +316,34 @@ function getOperationData(op: SolarOperationType, isEn: boolean, latitude: numbe
       return {
         badge: isEn ? 'Operation 6 • Horizontal Tracking' : 'Operación 6 • Seguidor Eje Horizontal',
         title: isEn
-          ? 'Single-Axis Horizontal Tracking (East-West Axis)'
-          : 'Seguidor Solar en 1 Eje Horizontal Este-Oeste',
+          ? 'Single-Axis Horizontal Tracking (North-South Axis, E-W Roll)'
+          : 'Seguidor Solar en 1 Eje Horizontal (Eje N-S, Giro E-O)',
         summary: isEn
-          ? `Rotates around a horizontal ground axis oriented East-West, tilting panels North-South to follow solar meridian altitude.`
-          : `Rota sobre un eje tendido horizontalmente en dirección Este-Oeste, inclinando los módulos de Norte a Sur según la elevación meridiana.`,
+          ? `Rotates around a horizontal ground axis aligned North-South, tracking the Sun continuously from East to West throughout the day.`
+          : `Rota sobre un eje horizontal alineado Norte-Sur, siguiendo el desplazamiento solar diario de Este a Oeste.`,
         inputDescription: isEn
           ? `<div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <div><strong>Solar Radiation:</strong> Input vector ${renderTex('G_{dm}(0) \\in \\mathbb{R}^{12}')} [kWh/m²·day].</div>
-              <div><strong>Coordinates & Altitude:</strong> Latitude ${renderTex(`\\phi_{\\text{lat}} = ${latStr}`)} and solar elevation ${renderTex('\\alpha_s(t)')}.</div>
-              <div><strong>Axis Orientation:</strong> Axis ${renderTex('\\beta_{\\text{eje}} = 0^\\circ')} aligned along East-West ${renderTex('\\gamma_{\\text{eje}} = 90^\\circ/270^\\circ')}.</div>
+              <div><strong>Coordinates & Solar Position:</strong> Latitude ${renderTex(`\\phi_{\\text{lat}} = ${latStr}`)}, solar altitude ${renderTex('\\alpha_s(t)')} and azimuth ${renderTex('\\psi_s(t)')}.</div>
+              <div><strong>Axis Orientation:</strong> Horizontal axis ${renderTex('\\beta_{\\text{eje}} = 0^\\circ')} aligned North-South with collector azimuth ${renderTex('\\alpha = \\pm 90^\\circ')} (East-West roll).</div>
             </div>`
           : `<div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <div><strong>Radiación de Entrada:</strong> Vector mensual sobre horizontal ${renderTex('G_{dm}(0) \\in \\mathbb{R}^{12}')} [kWh/m²·día].</div>
-              <div><strong>Coordenadas y Elevación:</strong> Latitud ${renderTex(`\\phi_{\\text{lat}} = ${latStr}`)} y altura solar ${renderTex('\\alpha_s(t)')}.</div>
-              <div><strong>Orientación del Eje:</strong> Eje horizontal ${renderTex('\\beta_{\\text{eje}} = 0^\\circ')} tendido Este-Oeste ${renderTex('\\gamma_{\\text{eje}} = 90^\\circ/270^\\circ')}.</div>
+              <div><strong>Coordenadas y Posición Solar:</strong> Latitud ${renderTex(`\\phi_{\\text{lat}} = ${latStr}`)}, altura solar ${renderTex('\\alpha_s(t)')} y azimut solar ${renderTex('\\psi_s(t)')}.</div>
+              <div><strong>Orientación del Eje:</strong> Eje horizontal ${renderTex('\\beta_{\\text{eje}} = 0^\\circ')} alineado Norte-Sur con giro Este-Oeste (${renderTex('\\alpha = \\pm 90^\\circ')}).</div>
             </div>`,
         mathProcessTitle: isEn ? 'Mathematical Algorithm & Formulations:' : 'Procedimiento y Algoritmo Matemático:',
         mathSteps: [
           {
-            label: isEn ? '1. Horizontal E-W Axis Alignment:' : '1. Orientación Estructural del Eje:',
-            formula: '\\beta_{\\text{eje}} = 0^\\circ, \\qquad \\gamma_{\\text{eje}} = 90^\\circ \\text{ / } 270^\\circ \\text{ (Este-Oeste)}'
+            label: isEn ? '1. Horizontal N-S Axis Alignment:' : '1. Orientación Estructural del Eje:',
+            formula: '\\beta_{\\text{eje}} = 0^\\circ \\text{ (Norte-Sur)}, \\qquad \\alpha = \\pm 90^\\circ \\text{ (Giro Este-Oeste)}'
           },
           {
-            label: isEn ? '2. Instantaneous Tilt Tracking Law:' : '2. Ley de Basculación Instantánea según Altura Solar:',
-            formula: '\\beta_{\\text{seguidor}}(t) = 90^\\circ - \\alpha_s(t)',
+            label: isEn ? '2. Instantaneous Roll Tilt Law:' : '2. Ley de Inclinación Instantánea (Giro E-O):',
+            formula: '\\beta_{i,j} = \\arctan\\!\\left( \\frac{\\left|\\sin(\\psi_{s,i,j})\\right|}{\\tan(\\alpha_{s,i,j})} \\right)',
             note: isEn
-              ? 'Adapts surface slope to solar meridian altitude; ideal for low latitude tropical sites (φ < 25°).'
-              : 'Adapta la pendiente del panel a la elevación cenital del sol; idóneo para latitudes tropicales (φ < 25°).'
+              ? 'Follows daily solar path from sunrise (East) to sunset (West); industry standard for utility-scale PV plants.'
+              : 'Acompaña el recorrido diario del sol de Este a Oeste; configuración estándar en plantas fotovoltaicas a gran escala.'
           }
         ],
         outputSummary: isEn

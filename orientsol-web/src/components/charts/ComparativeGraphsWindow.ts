@@ -161,7 +161,7 @@ export function renderComparativeGraphsWindow(props: ComparativeGraphsProps): HT
               ${renderStatCard(isEn ? 'Opt. Seasonal' : 'Ópt estacio.', statOptEstac, isDark)}
               ${renderStatCard(isEn ? 'Polar Axis' : 'Eje polar', statPolar, isDark)}
               ${renderStatCard(isEn ? 'Azimuthal' : 'Eje azimutal', statAzim, isDark)}
-              ${renderStatCard(isEn ? 'Horiz. Axis' : 'Eje horizonta', statEjeHoriz, isDark)}
+              ${renderStatCard(isEn ? 'Horiz. Axis' : 'Eje horizontal', statEjeHoriz, isDark)}
               ${renderStatCard(isEn ? 'Dual-Axis' : 'A dos ejes', statDual, isDark, 'grid-column: span 2;')}
             </div>
 
