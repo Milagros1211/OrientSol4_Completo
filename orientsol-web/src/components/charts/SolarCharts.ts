@@ -437,12 +437,12 @@ export function renderEnergyAndTemperatureChart(res: SolarBridgeSimulationResult
       <div class="chart-header">
         <div class="chart-title-area">
           <h4>${isEn ? 'Monthly PV Energy Yield & Temperature derating' : 'Producción de Energía FV y Comportamiento Térmico'}</h4>
-          <span class="chart-subtitle">${isEn ? 'Net generation (kWh) vs Operating Cell Temp T<sub>C</sub> and Ambient Temp T<sub>amb</sub> (°C)' : 'Generación neta (kWh) vs Temp. de Célula T<sub>C</sub> y Ambiente T<sub>amb</sub> (°C)'}</span>
+          <span class="chart-subtitle">${isEn ? 'Net generation (kWh) vs 24h Monthly Mean Cell Temp T<sub>C</sub> and Ambient Temp T<sub>amb</sub> (°C)' : 'Generación neta (kWh) vs Temp. media mensual 24h de Célula T<sub>C</sub> y Ambiente T<sub>amb</sub> (°C)'}</span>
         </div>
         <div class="chart-header-actions">
           <div class="chart-legend-box">
             <span class="legend-item"><span class="legend-dot dot-energy"></span>${isEn ? 'PV Yield (kWh)' : 'Producción FV (kWh)'}</span>
-            <span class="legend-item"><span class="legend-dot dot-cell"></span>${isEn ? 'Cell Temp T<sub>C</sub> (°C)' : 'Temp. Célula T<sub>C</sub> (°C)'}</span>
+            <span class="legend-item"><span class="legend-dot dot-cell"></span>${isEn ? 'Cell Temp 24h T<sub>C</sub> (°C)' : 'Temp. Célula 24h T<sub>C</sub> (°C)'}</span>
             <span class="legend-item"><span class="legend-dot dot-amb"></span>${isEn ? 'Ambient T<sub>amb</sub> (°C)' : 'Temp. Ambiente T<sub>amb</sub> (°C)'}</span>
           </div>
           <button
@@ -656,13 +656,13 @@ export function attachSolarChartsEventListeners(
   // 2. Producción de Energía FV y Comportamiento Térmico
   setupBtn('btn-save-chart-energy', 'svg-solar-energy-chart', 'feedback-save-chart-energy', {
     title: isEn ? 'Monthly PV Energy Yield & Temperature Derating' : 'Producción de Energía FV y Comportamiento Térmico',
-    subtitle: isEn ? 'Net generation (kWh) vs Operating Cell Temp TC and Ambient Temp Tamb (°C)' : 'Generación neta (kWh) vs Temp. de Célula TC y Ambiente Tamb (°C)',
+    subtitle: isEn ? 'Net generation (kWh) vs 24h Monthly Mean Cell Temp TC and Ambient Temp Tamb (°C)' : 'Generación neta (kWh) vs Temp. media mensual 24h de Célula TC y Ambiente Tamb (°C)',
     locationName: res.locationName,
     latitude: res.latitude,
     fileNamePrefix: 'Produccion_Energia_FV_Comportamiento_Termico',
     legendItems: [
       { label: isEn ? 'PV Yield (kWh)' : 'Producción FV (kWh)', color: '#059669' },
-      { label: isEn ? 'Cell Temp TC (°C)' : 'Temp. Célula TC (°C)', color: '#f87171' },
+      { label: isEn ? 'Cell Temp 24h TC (°C)' : 'Temp. Célula 24h TC (°C)', color: '#f87171' },
       { label: isEn ? 'Ambient Tamb (°C)' : 'Temp. Ambiente Tamb (°C)', color: '#60a5fa' },
     ],
   });

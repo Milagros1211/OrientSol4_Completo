@@ -824,10 +824,10 @@ export async function generateOrientSolPDFReport(
   doc.setTextColor(180, 83, 9);
   doc.text(`${formatNum(res.temperatures.cellOperating.meanCellTempOptimalC, 1)} °C`, card4X + 4, cardY + 16);
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.2);
+  doc.setFontSize(5.7);
   doc.setTextColor(100, 116, 139);
   doc.text(
-    `TONC ${formatNum(tonc, 1)}°C (${isEn ? 'Max' : 'Máx'}: ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C)`,
+    `${isEn ? '24h mean' : 'Media 24h'} • ${isEn ? 'Noon peak' : 'Pico'}: ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C`,
     card4X + 4,
     cardY + 22
   );
@@ -1359,23 +1359,23 @@ export async function generateOrientSolPDFReport(
   doc.text(isEn ? 'PV Yield (kWh)' : 'Producción FV (kWh)', 34, c2BoxY + 7);
 
   doc.setFillColor(220, 38, 38);
-  doc.circle(85, c2BoxY + 6, 2, 'F');
+  doc.circle(78, c2BoxY + 6, 2, 'F');
   drawTextWithSubscripts(
     doc,
     isEn
       ? [
-          { text: 'Cell Temp T', color: [71, 85, 105] },
+          { text: 'Cell Temp 24h T', color: [71, 85, 105] },
           { text: 'C', isSub: true, color: [71, 85, 105] },
           { text: ' (°C)', color: [71, 85, 105] }
         ]
       : [
-          { text: 'Temp. Célula T', color: [71, 85, 105] },
+          { text: 'Temp. Célula 24h T', color: [71, 85, 105] },
           { text: 'C', isSub: true, color: [71, 85, 105] },
           { text: ' (°C)', color: [71, 85, 105] }
         ],
-    89,
+    82,
     c2BoxY + 7,
-    7,
+    6.7,
     'left',
     false
   );

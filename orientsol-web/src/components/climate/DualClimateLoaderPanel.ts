@@ -2399,7 +2399,7 @@ export function renderDualClimateLoaderPanel(): HTMLElement {
         <div class="temp-stat-card">
           <span class="temp-stat-title">${t.results.tempCellOperating}</span>
           <div class="temp-stat-value temp-cell">${formatNum(res.temperatures.cellOperating.meanCellTempOptimalC, 1)} <small style="font-size:0.9rem">°C</small></div>
-          <span class="temp-stat-sub">${isEn ? `NOCT / TONC ${formatNum(parseFloat(simTonc?.value) || 47.0, 1)}°C Model (Max: ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C)` : `Modelo TONC ${formatNum(parseFloat(simTonc?.value) || 47.0, 1)}°C (Máx: ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C)`}</span>
+          <span class="temp-stat-sub">${isEn ? `24h mean • TONC ${formatNum(parseFloat(simTonc?.value) || 47.0, 1)}°C (Noon peak: ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C)` : `Media 24h • TONC ${formatNum(parseFloat(simTonc?.value) || 47.0, 1)}°C (Pico mediodía: ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)}°C)`}</span>
         </div>
       </div>
 
@@ -2441,9 +2441,15 @@ export function renderDualClimateLoaderPanel(): HTMLElement {
           <div class="temp-methodology-item">
             <strong>${isEn ? 'Operating Cell Temperature (Tc):' : 'Temperatura de Célula Operativa (Tc):'}</strong>
             <span class="temp-methodology-desc">
-              ${isEn
-                ? `Based on the NOCT / TONC model (${formatNum(parseFloat(simTonc?.value) || 47.0, 1)} °C). Cells heat under solar irradiance up to ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)} °C in summer, driving thermal power derating (γ = -0.40%/°C).`
-                : `Calculada mediante el modelo TONC (${formatNum(parseFloat(simTonc?.value) || 47.0, 1)} °C). La célula se calienta bajo radiación solar alcanzando hasta ${formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1)} °C en verano, determinando las pérdidas por derating (γ = -0,40%/°C).`}
+              ${(() => {
+                const toncUsed = formatNum(parseFloat(simTonc?.value) || 47.0, 1);
+                const mean24h = formatNum(res.temperatures.cellOperating.meanCellTempOptimalC, 1);
+                const maxMonthly24h = formatNum(Math.max(...(res.temperatures.cellOperating.monthlyCellTempOptimalC || [res.temperatures.cellOperating.meanCellTempOptimalC])), 1);
+                const peakNoon = formatNum(res.temperatures.cellOperating.maxCellTempOptimalC, 1);
+                return isEn
+                  ? `Computed with the NOCT / TONC model (${toncUsed} °C). The annual mean (${mean24h} °C) and the monthly chart curve (max ${maxMonthly24h} °C) use 24h equivalent mean irradiance (G = Gdm·1000/24). The ${peakNoon} °C value estimates the instantaneous summer midday peak (Tamb + 5 °C and 2.2·G24h peak irradiance) for thermal derating (γ = -0.40%/°C).`
+                  : `Calculada con el modelo TONC (${toncUsed} °C). La media anual (${mean24h} °C) y la curva mensual del gráfico (máx. ${maxMonthly24h} °C) usan irradiancia media equivalente de 24 h (G = Gdm·1000/24). El valor de ${peakNoon} °C estima el pico instantáneo al mediodía estival (Tamb + 5 °C e irradiancia pico 2,2·G24h) para evaluar el derating térmico (γ = -0,40%/°C).`;
+              })()}
             </span>
           </div>
         </div>
