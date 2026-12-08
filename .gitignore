@@ -38,14 +38,19 @@ scratch/
 orientsol-web/public/pyodide/*
 !orientsol-web/public/pyodide/*.whl
 
+# Keep ONLY the root README.md in GitHub; exclude all other Markdown docs, PDFs, Office & TFM drafts
+*.md
+!/README.md
+*.pdf
+*.docx
+*.pptx
+figuras_tfm_cap3/
+
 # MATLAB & Legacy files (kept locally, excluded from Git)
 /*.m
 /*.fig
 /*.rpt
 /*.xlsx
-/*.pdf
-/*.docx
-/*.pptx
 /*.jpg
 /*.png
 /*.JPG
