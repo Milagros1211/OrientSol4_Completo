@@ -1,5 +1,5 @@
 {
-  "name": "OrientSol 3.0 - Plataforma de Simulación Solar",
+  "name": "OrientSol 4.0 - Plataforma de Simulación Solar",
   "short_name": "OrientSol",
   "description": "Simulación solar, optimización de superficies (anual, estacional, mensual), seguimiento a 1 y 2 ejes y mapas de pérdidas de captación CTE DB-HE4 con Pyodide WebAssembly.",
   "start_url": "./",
