@@ -5,6 +5,8 @@ import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalcula
 import { solarSyncState } from '@/services/bridge/solarSyncState';
 import { getDualAxisNoonTiltDeg, getNoonAzimuthDeg, getHorizontalTrackerDailyMeanTiltDeg } from '@/services/solarGeometryAngles';
 import { formatNum } from '@/utils/formatters';
+import { escapeHtml, escapeAttr } from '@/utils/security';
+import { PV_MODULE_DATABASE } from '@/database/pvModules';
 
 
 export interface EnergyCalculationProps {
@@ -383,7 +385,7 @@ export function renderEnergyCalculationPanel(props: EnergyCalculationProps): HTM
         <div class="opt-energy-header-bar">
           <div class="opt-energy-header-left">
             <div class="opt-energy-meta-row">
-              <span class="meta-label"><strong>${isEn ? 'City:' : 'Ciudad:'}</strong> ${locationName}</span>
+              <span class="meta-label"><strong>${isEn ? 'City:' : 'Ciudad:'}</strong> ${escapeHtml(locationName)}</span>
               <span class="meta-label" style="margin-left: 2.5rem;">
                 <strong>${isEn ? 'Latitude (°):' : 'Latitud (°):'}</strong>
                 <span style="color: #38bdf8; font-weight: 700;">${formatNum(latitude, 2)}</span>
@@ -392,8 +394,8 @@ export function renderEnergyCalculationPanel(props: EnergyCalculationProps): HTM
             <div class="opt-energy-study-row">
               <span class="meta-label">
                 <strong>${isEn ? 'Study:' : 'Estudio:'}</strong>
-                <span style="color: #60a5fa; font-weight: 600;">${studyTitle}</span>
-                <span class="badge badge-source" style="margin-left: 0.75rem; font-size: 0.78rem;">${studyBadge}</span>
+                <span style="color: #60a5fa; font-weight: 600;">${escapeHtml(studyTitle)}</span>
+                <span class="badge badge-source" style="margin-left: 0.75rem; font-size: 0.78rem;">${escapeHtml(studyBadge)}</span>
               </span>
             </div>
           </div>
@@ -425,6 +427,20 @@ export function renderEnergyCalculationPanel(props: EnergyCalculationProps): HTM
                   min="0.1"
                   step="0.5"
                 />
+              </div>
+
+              <div class="energy-tech-subtitle">
+                ${isEn ? 'Commercial PV Module Preset (auto-fills γ & NOCT):' : 'Preajuste de Módulo FV Comercial (rellena γ y TONC):'}
+              </div>
+
+              <div class="energy-input-row" style="margin-bottom: 0.5rem;">
+                <select id="select-energy-pv-preset" class="energy-input-box" style="width: 100%; font-size: 0.82rem;">
+                  <option value="">${isEn ? '— Custom Parameters —' : '— Parámetros Personalizados —'}</option>
+                  ${PV_MODULE_DATABASE.map(
+                    (m) =>
+                      `<option value="${escapeAttr(m.id)}">${escapeHtml(m.name)} (γ=${(m.tempCoeffPmpPercentPerC / 100).toFixed(4)}, TONC=${m.noctDegC}°C)</option>`
+                  ).join('')}
+                </select>
               </div>
 
               <div class="energy-tech-subtitle">
@@ -658,6 +674,19 @@ export function renderEnergyCalculationPanel(props: EnergyCalculationProps): HTM
     const potInput = container.querySelector<HTMLInputElement>('#input-energy-potencia');
     const gammaInput = container.querySelector<HTMLInputElement>('#input-energy-gamma');
     const toncInput = container.querySelector<HTMLInputElement>('#input-energy-tonc');
+    const pvPresetSelect = container.querySelector<HTMLSelectElement>('#select-energy-pv-preset');
+
+    pvPresetSelect?.addEventListener('change', () => {
+      const mod = PV_MODULE_DATABASE.find((m) => m.id === pvPresetSelect.value);
+      if (!mod) return;
+      const gammaVal = Number((mod.tempCoeffPmpPercentPerC / 100).toFixed(4));
+      stateCoefTemp = gammaVal;
+      stateTonc = mod.noctDegC;
+      if (gammaInput) gammaInput.value = String(gammaVal);
+      if (toncInput) toncInput.value = String(mod.noctDegC);
+      solarSyncState.setCoefTemp(gammaVal, 'energy-panel');
+      solarSyncState.setTonc(mod.noctDegC, 'energy-panel');
+    });
 
     // Real-time synchronization when typing into Energy Calculation inputs
     potInput?.addEventListener('input', () => {

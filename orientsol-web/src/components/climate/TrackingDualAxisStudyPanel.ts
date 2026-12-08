@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import { renderEnergyCalculationPanel } from '@/components/energy/EnergyCalculationPanel';
 import { renderTrackingDualAxisGraphsWindow } from '@/components/charts/TrackingDualAxisGraphsWindow';
@@ -130,7 +131,7 @@ export function renderTrackingDualAxisStudyPanel(props: TrackingDualStudyProps):
         <div class="opt-tracking-header-bar">
           <div class="opt-tracking-header-left">
             <div class="opt-tracking-meta-row">
-              <span class="meta-label"><strong>${isEn ? 'City:' : 'Ciudad:'}</strong> ${locationName}</span>
+              <span class="meta-label"><strong>${isEn ? 'City:' : 'Ciudad:'}</strong> ${escapeHtml(locationName)}</span>
               <span class="meta-label" style="margin-left: 2rem;">
                 <strong>${isEn ? 'Latitude (°):' : 'Latitud (°):'}</strong>
                 <span style="color: #38bdf8; font-weight: 700;">${formatNum(latitude, 2)}</span>

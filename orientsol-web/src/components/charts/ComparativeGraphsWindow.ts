@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import { getMonthlyRadiationForAngle } from '@/components/climate/OptimalAnnualStudyPanel';
 import { themeManager } from '@/services/theme/themeManager';
@@ -95,7 +96,7 @@ export function renderComparativeGraphsWindow(props: ComparativeGraphsProps): HT
               ${isEn ? 'Study:' : 'Estudio:'} <span style="color: #38bdf8; font-size: 0.95rem;">${isEn ? 'Comparative of all study types' : 'Comparativa de todos los tipos de estudios'}</span>
             </div>
             <div style="font-size: 0.88rem; color: ${textMuted}; margin-top: 0.25rem;">
-              <span>${isEn ? 'City:' : 'Ciudad:'} <strong style="color: #38bdf8;">${locationName}</strong></span>
+              <span>${isEn ? 'City:' : 'Ciudad:'} <strong style="color: #38bdf8;">${escapeHtml(locationName)}</strong></span>
               <span style="margin-left: 1.5rem;">${isEn ? 'Latitude (°):' : 'Latitud (°):'} <strong style="color: #38bdf8;">${formatNum(latitude, 2)}</strong></span>
             </div>
           </div>

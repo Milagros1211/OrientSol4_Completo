@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import {
   renderInclinationEvolutionSvg,
@@ -411,7 +412,7 @@ export function renderOptimalAnnualStudyPanel(props: OptimalAnnualStudyProps): H
           <div class="opt-study-meta">
             <div class="meta-item">
               <span class="meta-label">${isEn ? 'City / Location' : 'Ciudad'}:</span>
-              <strong class="meta-val meta-city">${locationName}</strong>
+              <strong class="meta-val meta-city">${escapeHtml(locationName)}</strong>
             </div>
             <div class="meta-item">
               <span class="meta-label">${isEn ? 'Latitude' : 'Latitud'} (°):</span>

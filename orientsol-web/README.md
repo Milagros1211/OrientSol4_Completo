@@ -1,6 +1,6 @@
 # OrientSol 4.0 - Plataforma Web y Multiplataforma
 
-[![Version](https://img.shields.io/badge/Versi%C3%B3n-4.0.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/Versi%C3%B3n-4.2.7-blue.svg)](package.json)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite)](https://vitejs.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-Pyodide%20%2B%20NumPy-F7931E?logo=webassembly)](https://pyodide.org/)
@@ -70,14 +70,14 @@ npm run app:desktop
 
 # Empaquetar instalador NSIS (.exe) y versión portable (.exe)
 npm run build:win
-# Binarios generados en: release/OrientSol 4.0 Setup 4.0.0.exe y release/OrientSol 4.0 4.0.0.exe
+# Binarios generados en: release/OrientSol 4.0 Setup 4.2.7.exe y release/OrientSol 4.0 4.2.7.exe
 ```
 
 ### macOS Desktop (Electron)
 ```bash
 # Empaquetar imagen de disco (.dmg) y paquete .app (.zip) para macOS
 npm run build:mac
-# Binario generado en: release/OrientSol 4.0-4.0.0.dmg
+# Binario generado en: release/OrientSol 4.0-4.2.7.dmg
 ```
 
 ### Android Mobile & Tablet (Capacitor)
@@ -87,7 +87,7 @@ npm run cap:sync
 
 # Compilar el archivo instalador APK autónomo
 npm run build:apk
-# Binario generado en: android/app/build/outputs/apk/debug/app-debug.apk
+# Binario generado en: android/app/build/outputs/apk/release/app-release.apk
 
 # Abrir en Android Studio para emulación y firma de release (Google Play Bundle .aab)
 npm run cap:open:android

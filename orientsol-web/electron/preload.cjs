@@ -1,5 +1,5 @@
 /**
- * OrientSol 3 - Electron Preload Script
+ * OrientSol 4.0 - Electron Preload Script
  * Securely exposes safe IPC methods to the renderer process via contextBridge.
  */
 const { contextBridge, ipcRenderer } = require('electron');

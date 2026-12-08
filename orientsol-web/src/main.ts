@@ -1,5 +1,26 @@
 import './style.css';
 import 'katex/dist/katex.min.css';
+
+// Client-side Anti-Clickjacking & HTTPS Upgrade Guard (moved out of inline HTML script for strict CSP)
+if (typeof window !== 'undefined') {
+  try {
+    if (window.top && window.top !== window.self) {
+      try {
+        window.top.location.href = window.self.location.href;
+      } catch {
+        // Cross-origin frame prevented navigation; hide UI to block clickjacking
+        document.documentElement.style.display = 'none';
+      }
+    }
+    if (
+      window.location.protocol === 'http:' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    ) {
+      window.location.href = window.location.href.replace(/^http:/, 'https:');
+    }
+  } catch {}
+}
 import {
   renderHeader,
   renderStatusBar,
@@ -394,7 +415,7 @@ function renderAboutView(isEn: boolean): HTMLElement {
   return container;
 }
 
-let currentAppTab: 'simulator' | 'satellite-apis' | 'console' | 'about' = 'simulator';
+let currentAppTab: 'simulator' | 'console' | 'about' = 'simulator';
 
 function createApp() {
   const prevScroll = typeof window !== 'undefined' ? window.scrollY : 0;

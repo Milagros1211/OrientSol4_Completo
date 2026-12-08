@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import { renderEnergyCalculationPanel } from '@/components/energy/EnergyCalculationPanel';
 import {
@@ -177,7 +178,7 @@ export function renderOptimalMonthlyStudyPanel(props: OptimalMonthlyStudyProps):
         <div class="opt-study-header">
           <div class="opt-study-title-block">
             <div class="opt-study-badges">
-              <span class="badge badge-primary">${props.locationName}</span>
+              <span class="badge badge-primary">${escapeHtml(props.locationName)}</span>
               <span class="badge badge-neutral">Lat: ${formatNum(props.latitude, 2)}°</span>
               <span class="badge badge-success">12 ${isEn ? 'Independent Positions' : 'Posiciones Independientes'}</span>
             </div>

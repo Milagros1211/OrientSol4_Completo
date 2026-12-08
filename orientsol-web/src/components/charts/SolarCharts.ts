@@ -1,4 +1,5 @@
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
+import { escapeHtml } from '@/utils/security';
 import { getSurfaceDisplayName } from '@/i18n/surfaceTranslations';
 import { themeManager } from '@/services/theme/themeManager';
 import { formatNum } from '@/utils/formatters';
@@ -610,7 +611,7 @@ export function attachSolarChartsEventListeners(
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
               </svg>
-              <span>${result.message}</span>
+              <span>${escapeHtml(result.message)}</span>
             `;
             feedback.className = 'chart-save-feedback feedback-success';
             feedback.classList.remove('hidden');
@@ -622,7 +623,7 @@ export function attachSolarChartsEventListeners(
                 <line x1="12" y1="8" x2="12" y2="12"></line>
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
               </svg>
-              <span>${result.message}</span>
+              <span>${escapeHtml(result.message)}</span>
             `;
             feedback.className = 'chart-save-feedback feedback-error';
             feedback.classList.remove('hidden');

@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import {
   getMonthlyRadiationForAngle,
@@ -322,7 +323,7 @@ export function renderOptimalSeasonalStudyPanel(props: OptimalSeasonalStudyProps
             <div class="opt-seasonal-meta-row">
               <span class="meta-label">
                 <strong>${isEn ? 'City:' : 'Ciudad:'}</strong>
-                <span class="meta-val meta-city" style="font-weight: 700; margin-left: 0.35rem;">${locationName}</span>
+                <span class="meta-val meta-city" style="font-weight: 700; margin-left: 0.35rem;">${escapeHtml(locationName)}</span>
               </span>
               <span class="meta-label" style="margin-left: 2rem;">
                 <strong>${isEn ? 'Latitude (°):' : 'Latitud (°):'}</strong>

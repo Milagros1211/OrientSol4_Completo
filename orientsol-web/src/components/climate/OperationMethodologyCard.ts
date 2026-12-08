@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { formatNum } from '@/utils/formatters';
+import { escapeHtml } from '@/utils/security';
 
 function renderTex(expr: string, displayMode: boolean = false): string {
   try {
@@ -45,6 +46,7 @@ interface OperationData {
 
 function getOperationData(op: SolarOperationType, isEn: boolean, latitude: number, locationName: string): OperationData {
   const latStr = `${formatNum(latitude, 2)}°`;
+  const safeLocationName = escapeHtml(locationName);
 
   switch (op) {
     case 'annual':
@@ -54,8 +56,8 @@ function getOperationData(op: SolarOperationType, isEn: boolean, latitude: numbe
           ? 'Annual Optimal Tilt Search (Fixed Slope)'
           : 'Búsqueda del Ángulo Fijo Óptimo Anual',
         summary: isEn
-          ? `Calculates the single, optimal fixed inclination angle β_optimal that maximizes total solar energy captured over the entire 365-day year at ${locationName} (φ = ${latStr}).`
-          : `Calcula el ángulo de inclinación fijo único β_óptimo que maximiza la captación total de radiación solar acumulada a lo largo de los 365 días del año en ${locationName} (φ = ${latStr}).`,
+          ? `Calculates the single, optimal fixed inclination angle β_optimal that maximizes total solar energy captured over the entire 365-day year at ${safeLocationName} (φ = ${latStr}).`
+          : `Calcula el ángulo de inclinación fijo único β_óptimo que maximiza la captación total de radiación solar acumulada a lo largo de los 365 días del año en ${safeLocationName} (φ = ${latStr}).`,
         inputDescription: isEn
           ? `<div style="display: flex; flex-direction: column; gap: 0.35rem;">
               <div><strong>Solar Radiation:</strong> Global horizontal vector ${renderTex('G_{dm}(0) \\in \\mathbb{R}^{12}')} [kWh/m²·day].</div>

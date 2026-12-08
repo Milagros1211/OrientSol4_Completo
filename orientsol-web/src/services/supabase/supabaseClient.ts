@@ -185,7 +185,15 @@ export function getBackendApiUrl(): string {
   let storageBackend = '';
   try {
     if (typeof localStorage !== 'undefined') {
-      storageBackend = (localStorage.getItem(STORAGE_KEY_BACKEND_URL) || '').trim();
+      const secBackend = localStorage.getItem(`orientsol_sec_${STORAGE_KEY_BACKEND_URL}`);
+      if (secBackend) {
+        try {
+          storageBackend = decodeURIComponent(atob(secBackend)).trim();
+        } catch {}
+      }
+      if (!storageBackend) {
+        storageBackend = (localStorage.getItem(STORAGE_KEY_BACKEND_URL) || '').trim();
+      }
     }
   } catch {}
 
@@ -193,11 +201,21 @@ export function getBackendApiUrl(): string {
 }
 
 /**
- * Checks whether an external backend proxy server is configured.
+ * Checks whether an external backend proxy server is configured over HTTPS (or localhost for dev).
  */
 export function isBackendProxyConfigured(): boolean {
   const url = getBackendApiUrl();
-  return url.length > 0 && (url.startsWith('https://') || url.startsWith('http://'));
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:') return true;
+    if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -13,7 +13,7 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   # --------------------------------------------------------------------------
@@ -41,8 +41,8 @@ jobs:
         working-directory: orientsol-web
         run: npm run build:win
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Upload Windows Artifacts
         uses: actions/upload-artifact@v4
@@ -77,8 +77,8 @@ jobs:
         working-directory: orientsol-web
         run: npm run build:mac
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Upload macOS Artifacts
         uses: actions/upload-artifact@v4
@@ -126,24 +126,47 @@ jobs:
         working-directory: orientsol-web
         run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Sync Capacitor Android
         working-directory: orientsol-web
         run: npx cap sync android
 
-      - name: Build Android Debug APK with Gradle
+      - name: Build Android Release APK with Gradle
         working-directory: orientsol-web/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
+            export ANDROID_KEYSTORE_FILE="$PWD/release-keystore.jks"
+          else
+            echo "::notice::ANDROID_KEYSTORE_BASE64 not set; generating a release signing keystore for installable non-debuggable APK. Add ANDROID_KEYSTORE_* secrets for persistent upgrade signing."
+            export ANDROID_KEYSTORE_FILE="$PWD/release-keystore.jks"
+            export ANDROID_KEYSTORE_PASSWORD="orientsol-ci-release-key"
+            export ANDROID_KEY_ALIAS="orientsol"
+            export ANDROID_KEY_PASSWORD="orientsol-ci-release-key"
+            keytool -genkeypair -v -storetype PKCS12 \
+              -keystore "$ANDROID_KEYSTORE_FILE" \
+              -alias "$ANDROID_KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -keypass "$ANDROID_KEY_PASSWORD" \
+              -dname "CN=OrientSol 4.0, OU=TFM, O=Universidad de Jaen, L=Jaen, ST=Andalucia, C=ES"
+          fi
+          ./gradlew assembleRelease --no-daemon
+          rm -f "$ANDROID_KEYSTORE_FILE"
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: OrientSol-Android-APK
-          path: orientsol-web/android/app/build/outputs/apk/debug/*.apk
+          path: orientsol-web/android/app/build/outputs/apk/release/*.apk
 
   # --------------------------------------------------------------------------
   # 4. GITHUB RELEASE AUTOMATION
@@ -152,8 +175,24 @@ jobs:
     name: Publish Multiplatform Release
     needs: [build-windows, build-macos, build-android]
     if: always() && !cancelled() && (needs.build-windows.result == 'success' || needs.build-macos.result == 'success' || needs.build-android.result == 'success')
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Repository (Read Version)
+        uses: actions/checkout@v4
+
+      - name: Resolve Release Tag from package.json
+        id: meta
+        run: |
+          PKG_VER=$(node -p "require('./orientsol-web/package.json').version")
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v${PKG_VER}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=${PKG_VER}" >> "$GITHUB_OUTPUT"
+
       - name: Download Windows Artifacts
         uses: actions/download-artifact@v4
         continue-on-error: true
@@ -179,8 +218,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         continue-on-error: true
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v4.0.0' }}
-          name: OrientSol 4.0 - Offline Releases (Windows / macOS / Android)
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: OrientSol ${{ steps.meta.outputs.version }} - Offline Releases (Windows / macOS / Android)
           draft: false
           prerelease: false
           generate_release_notes: true

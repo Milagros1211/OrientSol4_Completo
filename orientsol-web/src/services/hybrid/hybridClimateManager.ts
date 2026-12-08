@@ -267,12 +267,23 @@ export class HybridClimateManager {
 
   /**
    * Reads a browser File object and parses it into a ClimateDataRecord.
+   * Enforces file size and batch record caps to prevent client-side DoS.
    */
   public async parseUploadedClimateFile(file: File): Promise<{ record: ClimateDataRecord; records?: ClimateDataRecord[] }> {
+    const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
+    const MAX_BATCH_RECORDS = 200;
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new Error(`El archivo excede el tamaño máximo permitido (${(MAX_UPLOAD_BYTES / (1024 * 1024)).toFixed(0)} MB).`);
+    }
+
     const text = await file.text();
     const res = this.parseUploadedDocument(text, file.name);
     if (!res.success || !res.record) {
       throw new Error(res.error || 'Failed to parse file');
+    }
+    if (res.records && res.records.length > MAX_BATCH_RECORDS) {
+      throw new Error(`El lote contiene ${res.records.length} emplazamientos (máximo permitido: ${MAX_BATCH_RECORDS}).`);
     }
     return { record: res.record, records: res.records };
   }

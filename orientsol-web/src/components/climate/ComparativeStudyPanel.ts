@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import { renderComparativeGraphsWindow } from '@/components/charts/ComparativeGraphsWindow';
 import { getMonthlyRadiationForAngle } from '@/components/climate/OptimalAnnualStudyPanel';
@@ -134,7 +135,7 @@ export function renderComparativeStudyPanel(props: ComparativeStudyProps): HTMLE
             <div class="opt-tracking-meta-row">
               <span>
                 <strong>${isEn ? 'City:' : 'Ciudad:'}</strong>
-                <span class="meta-val meta-city" style="font-weight: 700; margin-left: 0.35rem;">${locationName}</span>
+                <span class="meta-val meta-city" style="font-weight: 700; margin-left: 0.35rem;">${escapeHtml(locationName)}</span>
               </span>
               <span style="margin-left: 1.5rem;">
                 <strong>${isEn ? 'Latitude (°):' : 'Latitud (°):'}</strong>

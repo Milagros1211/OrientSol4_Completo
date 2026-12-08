@@ -1,8 +1,7 @@
 -- =============================================================================
 -- MIGRATION: 20261023_allow_official_and_multiyear_insert.sql
--- Permite inserción oficial directa (es_oficial = true) para que los registros
--- sincronizados en Supabase se reconozcan como [ORIENTSOL], manteniendo todas
--- las reglas de integridad física, validación de rangos e inmutabilidad.
+-- Refuerza la política de inserción comunitaria (es_oficial = false) exigiendo
+-- validación explícita de rangos físicos e inmutabilidad en datos_mensuales.
 -- =============================================================================
 
 -- 1. Actualizar la política de inserción pública en la tabla datos_mensuales

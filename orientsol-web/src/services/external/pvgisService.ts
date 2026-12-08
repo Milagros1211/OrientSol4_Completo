@@ -1,5 +1,5 @@
 import type { ClimateDataRecord } from '@/types/climate';
-import { getEffectiveSupabaseConfig, isSupabaseConfigured } from '@/services/supabase';
+import { getEffectiveSupabaseConfig, isSupabaseConfigured, resolveLocationCountry } from '@/services/supabase';
 
 interface PVGISMonthlyItem {
   year?: number;
@@ -294,8 +294,8 @@ export async function fetchPvgisClimateData(
 
           return {
             source: 'pvgis',
-            locationName: `${locationName} (PVGIS 5.3)`,
-            country: 'España',
+            locationName: `${locationName} (ERA5 Fallback)`,
+            country: resolveLocationCountry(locationName, roundedLat, roundedLon),
             latitude: roundedLat,
             longitude: roundedLon,
             elevationM: Math.round(era5Json.elevation || 0),
@@ -307,16 +307,17 @@ export async function fetchPvgisClimateData(
             monthlyTemperature,
             fetchedAt: new Date().toISOString(),
             metadata: {
-              provider: 'European Commission Joint Research Centre (JRC) PVGIS 5.3',
-              database: 'PVGIS-SARAH3',
-              dbType: 'Satellite',
-              startYear: 2005,
+              provider: 'Open-Meteo ECMWF ERA5-Land Reanalysis (PVGIS JRC fallback)',
+              database: 'ERA5-Land (Open-Meteo Fallback)',
+              dbType: 'Reanalysis',
+              startYear: 2015,
               endYear: 2023,
-              spatialRes: '0.05° x 0.05° (~5 km)',
-              comments: 'In PVGIS 5.3, default DB for Europe, Central Asia, Africa and South America',
-              note: 'Base de datos meteorológica y satelital oficial de la Comisión Europea (JRC PVGIS 5.3).',
-              statusDetail: 'Datos climáticos oficiales obtenidos según la base de datos PVGIS-SARAH3 / ERA5 (2005-2023).',
-              pvgisEquivalent: true,
+              spatialRes: '0.1° x 0.1° (~9–25 km)',
+              comments: 'Fallback used because direct/proxy JRC PVGIS endpoint was unreachable.',
+              note: 'Datos de reanálisis ERA5-Land (2015–2023) usados como respaldo al no responder el servidor JRC PVGIS.',
+              statusDetail: 'Fallback automático a Open-Meteo ERA5-Land (2015–2023) por indisponibilidad temporal de JRC PVGIS.',
+              pvgisEquivalent: false,
+              isEra5Fallback: true,
               optimalTilt,
               monthlyGdmOpt,
             },
@@ -404,7 +405,7 @@ export async function fetchPvgisClimateData(
   return {
     source: 'pvgis',
     locationName: `${cleanName} (PVGIS ${activeVersion})`,
-    country: 'España',
+    country: resolveLocationCountry(cleanName, roundedLat, roundedLon),
     latitude: roundedLat,
     longitude: roundedLon,
     elevationM: typeof elevation === 'number' ? Math.round(elevation) : undefined,

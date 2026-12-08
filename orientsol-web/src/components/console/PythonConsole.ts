@@ -1,5 +1,6 @@
 import { pyodideService } from '@/services/pyodide';
 import { i18n } from '@/i18n';
+import { escapeHtml, escapeAttr } from '@/utils/security';
 import {
   DIA_INTER,
   getMonthlyDeclinationDeg,
@@ -1708,14 +1709,14 @@ export function renderPythonConsole(): HTMLElement {
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 0.45rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
               <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
                 <span style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); white-space: nowrap;">
-                  ${pvgisData.locationName} (${formatAngle(stateLat, 2)})
+                  ${escapeHtml(pvgisData.locationName)} (${formatAngle(stateLat, 2)})
                 </span>
-                <span class="badge" title="${hasSimForLat ? (isEn ? 'active site data' : 'datos del emplazamiento activo') + ' (' + simRes!.source + ', ' + formatAngle(simRes!.latitude, 3) + ' / ' + formatAngle(simRes!.longitude, 3) + ')' : (isEn ? 'OrientSol reference dataset' : 'dataset de referencia OrientSol')}" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 700; font-size: 0.69rem; border: 1px solid rgba(16, 185, 129, 0.25); white-space: nowrap; padding: 0.15rem 0.45rem;">
-                  ✓ ${isEn ? 'Side A: Simulator' : 'Lado A: Simulador'} (${hasSimForLat ? simRes!.source : 'OrientSol'})
+                <span class="badge" title="${escapeAttr(hasSimForLat ? (isEn ? 'active site data' : 'datos del emplazamiento activo') + ' (' + simRes!.source + ', ' + formatAngle(simRes!.latitude, 3) + ' / ' + formatAngle(simRes!.longitude, 3) + ')' : (isEn ? 'OrientSol reference dataset' : 'dataset de referencia OrientSol'))}" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 700; font-size: 0.69rem; border: 1px solid rgba(16, 185, 129, 0.25); white-space: nowrap; padding: 0.15rem 0.45rem;">
+                  ✓ ${isEn ? 'Side A: Simulator' : 'Lado A: Simulador'} (${escapeHtml(hasSimForLat ? simRes!.source : 'OrientSol')})
                 </span>
                 <span style="font-size: 0.70rem; color: var(--text-muted); font-weight: 700;">vs</span>
                 <span class="badge" title="${isEn ? 'Side B: PVGIS JRC (Same OrientSol Motor)' : 'Lado B: PVGIS JRC (Mismo Motor OrientSol)'} · ${formatAngle(pvgisData.latitude, 3)} / ${formatAngle(pvgisData.longitude, 3)}" style="background: rgba(2, 132, 199, 0.12); color: #0284c7; font-weight: 700; font-size: 0.69rem; border: 1px solid rgba(2, 132, 199, 0.25); white-space: nowrap; padding: 0.15rem 0.45rem;">
-                  ${isEn ? 'Side B: PVGIS' : 'Lado B: PVGIS JRC'} (${pvgisData.database})
+                  ${isEn ? 'Side B: PVGIS' : 'Lado B: PVGIS JRC'} (${escapeHtml(pvgisData.database)})
                 </span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
@@ -2161,8 +2162,8 @@ export function renderPythonConsole(): HTMLElement {
                     <strong style="color: var(--text-main); display: block; margin-bottom: 0.2rem;">${isEn ? 'Where do these reference data come from?' : '¿De dónde sale esta serie de referencia?'}</strong>
                     <span style="color: var(--text-muted);">
                       ${isEn
-              ? `Official solar radiation records computed by the European Commission (JRC PVGIS 5.3, PVGIS-SARAH3) across 2005–2023 for ${pvgisData.locationName} (${formatAngle(stateLat, 2)}).`
-              : `Son los datos oficiales de radiación solar calculados por la Comisión Europea (JRC PVGIS 5.3, PVGIS-SARAH3) de la serie 2005–2023 para ${pvgisData.locationName} (${formatAngle(stateLat, 2)}).`}
+              ? `Official solar radiation records computed by the European Commission (JRC PVGIS 5.3, PVGIS-SARAH3) across 2005–2023 for ${escapeHtml(pvgisData.locationName)} (${formatAngle(stateLat, 2)}).`
+              : `Son los datos oficiales de radiación solar calculados por la Comisión Europea (JRC PVGIS 5.3, PVGIS-SARAH3) de la serie 2005–2023 para ${escapeHtml(pvgisData.locationName)} (${formatAngle(stateLat, 2)}).`}
                     </span>
                   </div>
                   <div style="background: var(--bg-card); padding: 0.55rem 0.7rem; border-radius: 5px; border: 1px solid var(--border-subtle);">
@@ -2370,7 +2371,7 @@ export function renderPythonConsole(): HTMLElement {
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <span class="verif-table-title">
                 ${showPvgisComparison && pvgisData
-          ? `${isEn ? 'Comparative Analysis: Simulator vs PVGIS (Same OrientSol Motor)' : 'Comparativa: Simulador & Optimización Solar vs PVGIS (Mismo Motor OrientSol)'} (${pvgisData.locationName}, ${formatAngle(stateLat, 2)})`
+          ? `${isEn ? 'Comparative Analysis: Simulator vs PVGIS (Same OrientSol Motor)' : 'Comparativa: Simulador & Optimización Solar vs PVGIS (Mismo Motor OrientSol)'} (${escapeHtml(pvgisData.locationName)}, ${formatAngle(stateLat, 2)})`
           : `${isEn ? `Monthly Radiative Decomposition & Transposition (Lat ${formatAngle(stateLat, 2)}, Active Month: ${months[stateMonth - 1]})` : `Descomposición Radiativa y Transposición Liu-Jordan (Latitud ${formatAngle(stateLat, 2)}, Mes Consultado: ${months[stateMonth - 1]})`}`}
               </span>
               <span class="badge-status-valid">${showPvgisComparison && pvgisData ? (pvgisData.isOffline ? '✓ PVGIS-SARAH3 Offline' : '✓ JRC v5.3 / ERA5 Live') : '✓ Bdm0, Ddm0, Calculos_optimo, GdBeta'}</span>
@@ -2611,8 +2612,8 @@ export function renderPythonConsole(): HTMLElement {
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <span class="verif-table-title">
                 ${isEn
-          ? `Performance Comparison of Tracking & Seasonal Topologies (${activeCityName}, Lat ${formatAngle(stateLat, 2)})`
-          : `Comparativa de Rendimiento de Topologías de Seguimiento y Estacional (${activeCityName}, Latitud ${formatAngle(stateLat, 2)})`}
+          ? `Performance Comparison of Tracking & Seasonal Topologies (${escapeHtml(activeCityName)}, Lat ${formatAngle(stateLat, 2)})`
+          : `Comparativa de Rendimiento de Topologías de Seguimiento y Estacional (${escapeHtml(activeCityName)}, Latitud ${formatAngle(stateLat, 2)})`}
               </span>
               <span class="badge badge-success" style="font-size: 0.75rem;">✓ ${isEn ? '6 Validated Topologies' : '6 Topologías Validadas'}</span>
             </div>
@@ -2650,7 +2651,7 @@ export function renderPythonConsole(): HTMLElement {
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <span style="font-size: 0.95rem; color: #10b981;"></span>
               <span>
-                <strong>${activeCityName} (Lat ${formatAngle(stateLat, 2)}):</strong>
+                <strong>${escapeHtml(activeCityName)} (Lat ${formatAngle(stateLat, 2)}):</strong>
                 ${isAnnualView
           ? (isEn
             ? `Displaying 12-Month Annual Resource Baseline (OrientSol Historical Benchmark: Horiz ${formatNum(rHorizAnnual, 2)} kWh/m²·d | H-Tracker ${formatNum(rHTrkAnnual, 2)} kWh/m²·d @ ${formatAngle(annualHorizTrackerTilt, 1)} mean tilt).`
@@ -2662,7 +2663,7 @@ export function renderPythonConsole(): HTMLElement {
             </div>
             ${simRes && !hasMatchingSim ? `
               <button type="button" id="btn-sync-sim-lat" class="btn btn-xs btn-primary" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
-                ${isEn ? `Sync with Active Sim (${simRes.locationName}, ${formatAngle(simRes.latitude, 2)})` : `Sincronizar con Simulación Activa (${simRes.locationName}, ${formatAngle(simRes.latitude, 2)})`}
+                ${isEn ? `Sync with Active Sim (${escapeHtml(simRes.locationName)}, ${formatAngle(simRes.latitude, 2)})` : `Sincronizar con Simulación Activa (${escapeHtml(simRes.locationName)}, ${formatAngle(simRes.latitude, 2)})`}
               </button>
             ` : ''}
           </div>

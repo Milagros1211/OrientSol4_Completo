@@ -289,9 +289,35 @@ export async function executeSolarSimulationFromClimateData(
     tonc = 47.0,
   } = params;
 
-  const lat = climateData.latitude;
-  const gdm0Json = JSON.stringify(climateData.monthlyGdm0);
-  const tempJson = JSON.stringify(climateData.monthlyTemperature);
+  const lat = Number(climateData.latitude);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    throw new Error('Invalid latitude parameter for solar simulation.');
+  }
+  const safeGdm0 = (climateData.monthlyGdm0 || []).map((v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > 15) {
+      throw new Error('Invalid monthly radiation value for solar simulation.');
+    }
+    return n;
+  });
+  const safeTemp = (climateData.monthlyTemperature || []).map((v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < -90 || n > 70) {
+      throw new Error('Invalid monthly temperature value for solar simulation.');
+    }
+    return n;
+  });
+  if (safeGdm0.length !== 12 || safeTemp.length !== 12) {
+    throw new Error('Solar simulation requires exactly 12 monthly radiation and temperature values.');
+  }
+  const safeAlbedo = Number.isFinite(Number(albedo)) ? Math.max(0, Math.min(1, Number(albedo))) : 0.20;
+  const safePeakKw = Number.isFinite(Number(peakPowerKw)) && Number(peakPowerKw) > 0 ? Number(peakPowerKw) : 5.0;
+  const safePr = Number.isFinite(Number(performanceRatio)) ? Math.max(0.1, Math.min(1.0, Number(performanceRatio))) : 0.80;
+  const safeTempCoeff = Number.isFinite(Number(tempCoefficient)) ? Number(tempCoefficient) : -0.004;
+  const safeTonc = Number.isFinite(Number(tonc)) ? Math.max(20, Math.min(80, Number(tonc))) : 47.0;
+
+  const gdm0Json = JSON.stringify(safeGdm0);
+  const tempJson = JSON.stringify(safeTemp);
 
   const pythonScript = `
 import json
@@ -323,15 +349,15 @@ from energy.osterwald import calculate_osterwald_energy
 from energy.temperatures import calculate_ambient_temperatures, calculate_cell_operating_temperatures
 from energy.energy_yield import calculate_energy_yield
 
-lat_deg = ${lat}
+lat_deg = float(_os_lat_deg)
 lat_rad = float(deg2rad(lat_deg))
-gdm0 = np.array(${gdm0Json}, dtype=np.float64)
-ambient_temp = np.array(${tempJson}, dtype=np.float64)
-albedo = float(${albedo})
-peak_power_kw = float(${peakPowerKw})
-pr = float(${performanceRatio})
-temp_coeff = float(${tempCoefficient})
-tonc = float(${tonc})
+gdm0 = np.array(json.loads(_os_gdm0_json), dtype=np.float64)
+ambient_temp = np.array(json.loads(_os_temp_json), dtype=np.float64)
+albedo = float(_os_albedo)
+peak_power_kw = float(_os_peak_power_kw)
+pr = float(_os_pr)
+temp_coeff = float(_os_temp_coeff)
+tonc = float(_os_tonc)
 
 # 1. Base Solar Geometry
 val_decli = matriz_declinacion(CHARACTERISTIC_DAYS)
@@ -669,7 +695,18 @@ output_data = {
 json.dumps(output_data)
 `;
 
-  const runResult = await pyodideService.runPython<string>(pythonScript);
+  const runResult = await pyodideService.runPython<string>(pythonScript, {
+    globals: {
+      _os_lat_deg: lat,
+      _os_gdm0_json: gdm0Json,
+      _os_temp_json: tempJson,
+      _os_albedo: safeAlbedo,
+      _os_peak_power_kw: safePeakKw,
+      _os_pr: safePr,
+      _os_temp_coeff: safeTempCoeff,
+      _os_tonc: safeTonc,
+    },
+  });
 
   if (!runResult.success || !runResult.result) {
     throw new Error(`Pyodide bridge calculation error: ${runResult.error}\n${runResult.stderr}`);

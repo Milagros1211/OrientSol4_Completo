@@ -33,6 +33,11 @@ Thumbs.db
 .idea/
 scratch/
 
+# Generated Pyodide core runtime (copied from node_modules/pyodide via npm run prepare-pyodide)
+# Keep *.whl (NumPy wheel) tracked so CI offline builds never miss NumPy!
+orientsol-web/public/pyodide/*
+!orientsol-web/public/pyodide/*.whl
+
 # MATLAB & Legacy files (kept locally, excluded from Git)
 /*.m
 /*.fig
@@ -40,10 +45,10 @@ scratch/
 /*.xlsx
 /*.pdf
 /*.docx
+/*.pptx
 /*.jpg
 /*.png
 /*.JPG
-/*.png
 
 ORIENTSOL QUEST REFS/
 extracted_manual_images/

@@ -1,10 +1,29 @@
-import { app, BrowserWindow, ipcMain, session, net, dialog, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, session, net, dialog, shell, protocol } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const APP_SCHEME = 'app';
+const APP_HOST = 'orientsol';
+const MAX_OFFLINE_CACHE_RECORDS = 500;
+const MAX_IPC_RESPONSE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+// Register privileged custom protocol for secure local dist/ loading with webSecurity: true
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: APP_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
 
 // Default seed data for 100% offline standalone execution
 const DEFAULT_SEED_DATASETS = [
@@ -117,20 +136,50 @@ function readOfflineCache() {
 }
 
 /**
- * Saves or updates a climate record in the offline JSON file.
+ * Validates and saves or updates a climate record in the offline JSON file.
  */
 function saveRecordToOfflineCache(record) {
+  if (!record || typeof record !== 'object') return false;
+  const locName = typeof record.locationName === 'string' ? record.locationName.trim().slice(0, 200) : '';
+  const lat = Number(record.latitude);
+  const lon = Number(record.longitude);
+  if (
+    !locName ||
+    !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+    !Number.isFinite(lon) || lon < -180 || lon > 180 ||
+    !Array.isArray(record.monthlyGdm0) || record.monthlyGdm0.length !== 12 ||
+    !Array.isArray(record.monthlyTemperature) || record.monthlyTemperature.length !== 12
+  ) {
+    console.warn('[Electron Main] Rejected malformed offline cache record.');
+    return false;
+  }
+
+  const sanitizedRecord = {
+    id: typeof record.id === 'string' ? record.id.slice(0, 120) : `offline-${Date.now()}`,
+    source: typeof record.source === 'string' ? record.source.slice(0, 40) : 'local_database',
+    locationName: locName,
+    country: typeof record.country === 'string' ? record.country.trim().slice(0, 100) : '',
+    latitude: lat,
+    longitude: lon,
+    elevationM: Number.isFinite(Number(record.elevationM)) ? Number(record.elevationM) : undefined,
+    monthlyGdm0: record.monthlyGdm0.map((v) => Math.max(0, Math.min(15, Number(v) || 0))),
+    monthlyTemperature: record.monthlyTemperature.map((v) => Math.max(-90, Math.min(70, Number(v) || 15))),
+    fetchedAt: typeof record.fetchedAt === 'string' ? record.fetchedAt.slice(0, 40) : new Date().toISOString(),
+  };
+
   const cacheFile = getOfflineCacheFilePath();
   try {
     const existing = readOfflineCache();
     const updated = [
-      record,
+      sanitizedRecord,
       ...existing.filter(
-        (item) => item.id !== record.id && item.locationName.toLowerCase() !== record.locationName.toLowerCase()
+        (item) =>
+          item.id !== sanitizedRecord.id &&
+          String(item.locationName || '').toLowerCase() !== sanitizedRecord.locationName.toLowerCase()
       ),
-    ];
+    ].slice(0, MAX_OFFLINE_CACHE_RECORDS);
     fs.writeFileSync(cacheFile, JSON.stringify(updated, null, 2), 'utf-8');
-    console.log('[Electron Main] Persisted record to offline cache:', record.locationName);
+    console.log('[Electron Main] Persisted record to offline cache:', sanitizedRecord.locationName);
     return true;
   } catch (err) {
     console.error('[Electron Main] Failed to write offline cache:', err);
@@ -233,53 +282,93 @@ function setupIpcHandlers() {
       return { allowed: false, reason: `Destino de red local o privada denegado (${hostname}).` };
     }
 
-    // 5. Enforce approved meteorological domains or Supabase instances
+    // 5. Enforce approved meteorological domains or pinned Supabase host
+    const configuredSupabaseHost = (() => {
+      try {
+        return process.env.VITE_SUPABASE_URL ? new URL(process.env.VITE_SUPABASE_URL).hostname.toLowerCase() : '';
+      } catch {
+        return '';
+      }
+    })();
+
     const isApprovedHost =
       ALLOWED_METEO_HOSTS.includes(hostname) ||
-      hostname.endsWith('.supabase.co');
+      (configuredSupabaseHost !== '' && hostname === configuredSupabaseHost);
 
     if (!isApprovedHost) {
-      return { allowed: false, reason: `Dominio no autorizado (${hostname}). Solo proveedores meteorológicos verificados y Supabase.` };
+      return { allowed: false, reason: `Dominio no autorizado (${hostname}). Solo proveedores meteorológicos verificados.` };
     }
 
     return { allowed: true, url: parsed.toString() };
   }
 
   ipcMain.handle('network:fetch-url', async (_event, targetUrl) => {
-    const check = validateOutboundUrl(targetUrl);
-    if (!check.allowed) {
-      console.warn(`[Electron IPC Security] Intento de SSRF bloqueado: ${check.reason} (URL: ${targetUrl})`);
-      return { ok: false, status: 403, error: `Acceso denegado (SSRF Guard): ${check.reason}` };
+    const initialCheck = validateOutboundUrl(targetUrl);
+    if (!initialCheck.allowed) {
+      console.warn(`[Electron IPC Security] Intento de SSRF bloqueado: ${initialCheck.reason} (URL: ${targetUrl})`);
+      return { ok: false, status: 403, error: `Acceso denegado (SSRF Guard): ${initialCheck.reason}` };
     }
 
     try {
-      // 10-second request timeout via AbortController
+      // 10-second request timeout via AbortController + manual redirect validation (anti-SSRF)
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-      const resp = await net.fetch(check.url, {
-        signal: controller.signal,
-        headers: {
-          Accept: 'application/json, text/plain, */*'
+      let currentUrl = initialCheck.url;
+      let resp = null;
+      const MAX_REDIRECTS = 3;
+
+      for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+        resp = await net.fetch(currentUrl, {
+          signal: controller.signal,
+          redirect: 'manual',
+          headers: {
+            Accept: 'application/json, text/plain, */*',
+          },
+        });
+
+        if (resp.status >= 300 && resp.status < 400) {
+          const location = resp.headers.get('location');
+          if (!location) break;
+          const nextUrl = new URL(location, currentUrl).toString();
+          const nextCheck = validateOutboundUrl(nextUrl);
+          if (!nextCheck.allowed) {
+            clearTimeout(timeoutId);
+            console.warn(`[Electron IPC Security] Redirect SSRF bloqueado hacia: ${nextUrl}`);
+            return { ok: false, status: 403, error: `Redirección denegada (SSRF Guard): ${nextCheck.reason}` };
+          }
+          currentUrl = nextCheck.url;
+          continue;
         }
-      });
+        break;
+      }
+
       clearTimeout(timeoutId);
 
+      const contentLength = Number(resp.headers.get('content-length') || 0);
+      if (contentLength > MAX_IPC_RESPONSE_BYTES) {
+        return { ok: false, status: 413, error: 'Respuesta remota excede el límite de 5 MB.' };
+      }
+
       const text = await resp.text();
+      if (Buffer.byteLength(text, 'utf8') > MAX_IPC_RESPONSE_BYTES) {
+        return { ok: false, status: 413, error: 'Respuesta remota excede el límite de 5 MB.' };
+      }
+
       return { ok: resp.ok, status: resp.status, data: text };
     } catch (err) {
       const isTimeout = err?.name === 'AbortError';
       return {
         ok: false,
         status: isTimeout ? 504 : 500,
-        error: isTimeout ? 'Tiempo de espera de conexión agotado (10s)' : (err?.message || String(err))
+        error: isTimeout ? 'Tiempo de espera de conexión agotado (10s)' : (err?.message || String(err)),
       };
     }
   });
 
   ipcMain.handle('app:get-info', async () => {
     return {
-      appName: 'OrientSol 3 Web & Desktop',
+      appName: 'OrientSol 4.0 Web & Desktop',
       version: app.getVersion(),
       electronVersion: process.versions.electron,
       chromeVersion: process.versions.chrome,
@@ -291,12 +380,65 @@ function setupIpcHandlers() {
   });
 }
 
+const APP_MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+  '.whl': 'application/octet-stream',
+  '.zip': 'application/zip',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.csv': 'text/csv; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+function setupAppProtocol() {
+  const distRoot = path.resolve(__dirname, '../dist');
+  protocol.handle(APP_SCHEME, async (request) => {
+    try {
+      const reqUrl = new URL(request.url);
+      let reqPath = decodeURIComponent(reqUrl.pathname || '/');
+      if (reqPath === '/' || reqPath === '') {
+        reqPath = '/index.html';
+      }
+      const resolvedPath = path.resolve(distRoot, '.' + reqPath);
+      // Prevent directory traversal outside dist/
+      if (!resolvedPath.startsWith(distRoot + path.sep) && resolvedPath !== distRoot) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      if (!fs.existsSync(resolvedPath) || fs.statSync(resolvedPath).isDirectory()) {
+        return new Response('Not Found', { status: 404 });
+      }
+      const ext = path.extname(resolvedPath).toLowerCase();
+      const contentType = APP_MIME_TYPES[ext] || 'application/octet-stream';
+      const data = await fs.promises.readFile(resolvedPath);
+      return new Response(data, {
+        status: 200,
+        headers: {
+          'Content-Type': contentType,
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    } catch {
+      return new Response('Bad Request', { status: 400 });
+    }
+  });
+}
+
 function createWindow() {
   console.log('[Electron Main] Initializing createWindow...');
 
-  const preloadCjs = path.join(__dirname, 'preload.cjs');
-  const preloadJs = path.join(__dirname, 'preload.js');
-  const actualPreload = fs.existsSync(preloadCjs) ? preloadCjs : preloadJs;
+  const actualPreload = path.join(__dirname, 'preload.cjs');
   console.log('[Electron Main] Using preload script:', actualPreload);
 
   mainWindow = new BrowserWindow({
@@ -312,19 +454,31 @@ function createWindow() {
       preload: actualPreload,
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
-      webSecurity: false,
+      sandbox: true,
+      webSecurity: true,
     },
   });
 
   console.log('[Electron Main] BrowserWindow created, window ID:', mainWindow.id);
 
-  // Safely open external links (e.g. GitHub documentation) in the user's default OS browser
+  // Safely open external HTTPS links only in the user's default OS browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https:') || url.startsWith('http:')) {
+    if (url.startsWith('https://')) {
       shell.openExternal(url);
     }
     return { action: 'deny' };
+  });
+
+  // Prevent main window navigation to arbitrary external origins
+  mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
+    const devServerUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
+    const isAllowed =
+      targetUrl.startsWith(`${APP_SCHEME}://${APP_HOST}/`) ||
+      (process.env.NODE_ENV === 'development' && targetUrl.startsWith(devServerUrl));
+    if (!isAllowed) {
+      event.preventDefault();
+      console.warn('[Electron Main Security] Blocked unauthorized navigation to:', targetUrl);
+    }
   });
 
   mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
@@ -360,11 +514,12 @@ function createWindow() {
     const distPath = path.join(__dirname, '../dist/index.html');
     console.log('[Electron Main] Target distPath:', distPath);
     if (fs.existsSync(distPath)) {
-      console.log('[Electron Main] distPath exists. Calling loadFile...');
-      mainWindow.loadFile(distPath).then(() => {
-        console.log('[Electron Main] loadFile promise resolved!');
+      const appUrl = `${APP_SCHEME}://${APP_HOST}/index.html`;
+      console.log('[Electron Main] distPath exists. Loading secure app URL:', appUrl);
+      mainWindow.loadURL(appUrl).then(() => {
+        console.log('[Electron Main] loadURL promise resolved!');
       }).catch((err) => {
-        console.error('[Electron Main] Failed to loadFile:', err);
+        console.error('[Electron Main] Failed to loadURL:', err);
       });
     } else {
       console.warn('[Electron Main] dist/index.html not found, attempting localhost:5173...');
@@ -450,6 +605,7 @@ function setupDownloadHandler() {
 
 // App lifecycle
 app.whenReady().then(() => {
+  setupAppProtocol();
   setupIpcHandlers();
   setupDownloadHandler();
   readOfflineCache(); // Ensure cache is created/seeded immediately

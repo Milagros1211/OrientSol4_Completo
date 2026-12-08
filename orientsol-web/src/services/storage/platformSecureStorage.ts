@@ -7,7 +7,7 @@
  * 
  * - Android: Android Keystore (EncryptedSharedPreferences with AES-256-GCM / MasterKey)
  * - iOS: Apple Keychain (kSecClassGenericPassword)
- * - Web / Electron: WebCrypto AES-GCM Encrypted Storage Fallback
+ * - Web / Electron: Isolated localStorage namespace with Base64 encoding (non-cryptographic; do not store high-privilege secrets client-side)
  */
 
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';

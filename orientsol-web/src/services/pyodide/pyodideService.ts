@@ -32,8 +32,8 @@ export function isElectronEnvironment(): boolean {
   // 2. Electron API bridge
   if ((window as any).electronAPI?.isElectron === true) return true;
 
-  // 3. Local file protocol in packaged Electron
-  if (window.location && window.location.protocol === 'file:') return true;
+  // 3. Local file or custom app:// protocol in packaged Electron
+  if (window.location && (window.location.protocol === 'file:' || window.location.protocol === 'app:')) return true;
 
   // 4. User-agent sniffing
   if (typeof navigator !== 'undefined' && navigator.userAgent) {
@@ -83,7 +83,7 @@ export function resolvePyodideIndexURL(indexURL?: string): { url: string; isOffl
   if (isNative) {
     // In Electron & Capacitor, use relative or local path to guarantee 100% offline functionality
     let localPath: string;
-    if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+    if (typeof window !== 'undefined' && window.location && (window.location.protocol === 'file:' || window.location.protocol === 'app:')) {
       // Resolves to local dist/pyodide/ folder on disk without internet
       localPath = new URL('pyodide/', window.location.href).href;
     } else {

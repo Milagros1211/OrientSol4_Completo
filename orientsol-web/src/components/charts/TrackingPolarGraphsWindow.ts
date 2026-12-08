@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { escapeHtml } from '@/utils/security';
 import type { SolarBridgeSimulationResult } from '@/services/bridge/solarCalculationBridge';
 import { themeManager } from '@/services/theme/themeManager';
 import { renderWrappedSvgTitle, computeSvgTitleLayout } from './chartSvgUtils';
@@ -473,7 +474,7 @@ export function renderTrackingPolarGraphsWindow(props: TrackingPolarGraphsProps)
         <div class="opt-graphs-header-bar">
           <div class="opt-graphs-header-left">
             <div class="opt-graphs-meta-row">
-              <span class="meta-label"><strong>${isEn ? 'City:' : 'Ciudad:'}</strong> ${locationName}</span>
+              <span class="meta-label"><strong>${isEn ? 'City:' : 'Ciudad:'}</strong> ${escapeHtml(locationName)}</span>
               <span class="meta-label" style="margin-left: 2rem;">
                 <strong>${isEn ? 'Latitude (°):' : 'Latitud (°):'}</strong>
                 <span style="color: #38bdf8; font-weight: 700;">${formatNum(latitude, 2)}</span>

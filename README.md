@@ -1,9 +1,9 @@
 # OrientSol 4.0: Entorno Web y Multiplataforma para Optimización Solar Fotovoltaica
 
-[![GitHub Releases](https://img.shields.io/badge/Release-v4.0.0%20Offline%20Apps-orange?logo=github)](https://github.com/Milagros1211/OrientSol4_Completo/releases)
+[![GitHub Releases](https://img.shields.io/badge/Release-v4.2.7%20Offline%20Apps-orange?logo=github)](https://github.com/Milagros1211/OrientSol4_Completo/releases)
 [![GitHub Pages Deployment](https://img.shields.io/badge/GitHub%20Pages-Sitio%20En%20Vivo-brightgreen?logo=github)](https://Milagros1211.github.io/OrientSol4_Completo/)
 [![CI/CD Build Multiplatform](https://img.shields.io/badge/GitHub%20Actions-Multiplatform%20Build-blue?logo=githubactions)](https://github.com/Milagros1211/OrientSol4_Completo/actions/workflows/build-offline-releases.yml)
-[![Version](https://img.shields.io/badge/Versi%C3%B3n-4.0.0-blue.svg)](orientsol-web/package.json)
+[![Version](https://img.shields.io/badge/Versi%C3%B3n-4.2.7-blue.svg)](orientsol-web/package.json)
 [![Security Audit](https://img.shields.io/badge/Security%20Audit-Grade%20A%2B%20(100%25)-brightgreen)](orientsol-web/supabase_schema.sql)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Framework](https://img.shields.io/badge/Vite-TypeScript-646CFF?logo=vite)](https://vitejs.dev/)
@@ -15,11 +15,11 @@
 > 🎓 **Proyecto de Trabajo Fin de Máster (TFM)**  
 > **Máster Universitario en Energías Renovables — Universidad de Jaén (UJA)**  
 > **Autora:** Karina Milagros Baldeón Zárate | **Tutoría:** Dr. Leocadio Hontoria García & Dra. Catalina Rus Casas  
-> *Versión Final Académica (v4.0.0): modernización, validación y migración de OrientSol desde MATLAB hacia un entorno web y multiplataforma autónomo.*
+> *Versión Final Académica (v4.2.7): modernización, validación y migración de OrientSol desde MATLAB hacia un entorno web y multiplataforma autónomo.*
 
 ---
 
-## 🚀 Acceso Rápido y Descargas Oficiales (v4.0.0 - Versión TFM)
+## 🚀 Acceso Rápido y Descargas Oficiales (v4.2.7 - Versión TFM)
 
 OrientSol 4.0 se encuentra disponible en formato **100% Offline** (sin necesidad de Internet ni licencias de MATLAB) para todas las plataformas, así como en versión Web:
 
@@ -40,20 +40,20 @@ OrientSol 4.0 se encuentra disponible en formato **100% Offline** (sin necesidad
 
 ### 🪟 1. Windows (10 / 11)
 OrientSol para Windows incluye el entorno de ejecución científico empotrado (Pyodide WebAssembly + NumPy 2.4):
-1. Descarga el archivo instalador `OrientSol 4.0 Setup 4.0.0.exe` o el ejecutable directo `OrientSol 4.0 4.0.0.exe`.
+1. Descarga el archivo instalador `OrientSol 4.0 Setup 4.2.7.exe` o el ejecutable directo `OrientSol 4.0 4.2.7.exe`.
 2. Haz doble clic para ejecutarlo.
 3. *Aviso de seguridad (SmartScreen):* Al ser un ejecutable nuevo y de código abierto sin firma comercial de pago, Windows puede mostrar la ventana azul *"Windows protegió su PC"*. Haz clic en **"Más información"** y luego en **"Ejecutar de todas formas"**.
 4. ¡Listo! La aplicación se iniciará de forma instantánea en modo ventana con aceleración por hardware.
 
 ### 🍎 2. macOS (macOS 12 Monterey o superior)
-1. Descarga la imagen de disco `OrientSol 4.0-4.0.0.dmg`.
+1. Descarga la imagen de disco `OrientSol 4.0-4.2.7.dmg`.
 2. Haz doble clic en el archivo descargado para montarlo.
 3. Arrastra el icono de **OrientSol 4.0** a la carpeta **Aplicaciones**.
 4. *Aviso de Gatekeeper:* La primera vez que lo abras, si macOS indica que el desarrollador no ha sido verificado, haz clic derecho (o `Ctrl + clic`) sobre **OrientSol 4.0** en Aplicaciones y selecciona **"Abrir"** en el menú contextual, luego pulsa **"Abrir"** en el cuadro de diálogo.
 
 ### 🤖 3. Android (Smartphones y Tablets - Android 7.0 a 16)
 La versión para Android está optimizada con diseño responsivo adaptativo tanto para teléfonos en vertical como para tablets en apaisado:
-1. Descarga el paquete `OrientSol-Android-APK.zip` o `app-debug.apk` directamente en tu dispositivo o transfiérelo desde el PC.
+1. Descarga el paquete `OrientSol-Android-APK.zip` o `app-release.apk` directamente en tu dispositivo o transfiérelo desde el PC.
 2. Abre el archivo `.apk` descargado desde la barra de notificaciones o con tu explorador de archivos preferido.
 3. Si el sistema te lo solicita, activa el permiso de **"Instalar aplicaciones de fuentes desconocidas"** para ese navegador o gestor de archivos en *Ajustes > Seguridad*.
 4. Pulsa **"Instalar"** y luego abre **OrientSol 4.0**. Funciona de inmediato sin necesidad de datos móviles ni Wi-Fi.
@@ -280,14 +280,14 @@ OrientSol 4.0 reconoce e ingiere directamente archivos JSON mensuales descargado
 
 En la pestaña **3. Subida Digital (CSV / JSON)** de la plataforma dispones de **5 botones de generación y descarga inmediata** para obtener los archivos preconfigurados con un solo clic:
 
-1. **`Plantilla CSV (Vertical)`:** Descarga [`plantilla_climatica_individual_vertical.csv`](plantillas/plantilla_climatica_individual_vertical.csv) con la estructura vertical de 12 meses (`mes;radiacion_media;temp_media`).
-2. **`Plantilla CSV (Horizontal)`:** Descarga [`plantilla_climatica_individual_horizontal.csv`](plantillas/plantilla_climatica_individual_horizontal.csv) con la estructura horizontal compacta en 3 filas.
-3. **`Plantilla CSV (Lote Multi)`:** Descarga [`plantilla_climatica_lote_multi_orientsol.csv`](plantillas/plantilla_climatica_lote_multi_orientsol.csv) con la estructura tabular multi-ciudad para lotes simultáneos.
-4. **`Plantilla JSON (Individual)`:** Descarga [`plantilla_climatica_individual_orientsol.json`](plantillas/plantilla_climatica_individual_orientsol.json) con el objeto JSON para una única estación.
-5. **`Plantilla JSON (Lote Multi)`:** Descarga [`plantilla_climatica_lote_multi_orientsol.json`](plantillas/plantilla_climatica_lote_multi_orientsol.json) con la matriz JSON de múltiples ciudades.
+1. **`Plantilla CSV (Vertical)`:** Descarga [`plantilla_climatica_individual_vertical.csv`](orientsol-web/public/plantillas/plantilla_climatica_individual_vertical.csv) con la estructura vertical de 12 meses (`mes;radiacion_media;temp_media`).
+2. **`Plantilla CSV (Horizontal)`:** Descarga [`plantilla_climatica_individual_horizontal.csv`](orientsol-web/public/plantillas/plantilla_climatica_individual_horizontal.csv) con la estructura horizontal compacta en 3 filas.
+3. **`Plantilla CSV (Lote Multi)`:** Descarga [`plantilla_climatica_lote_multi_orientsol.csv`](orientsol-web/public/plantillas/plantilla_climatica_lote_multi_orientsol.csv) con la estructura tabular multi-ciudad para lotes simultáneos.
+4. **`Plantilla JSON (Individual)`:** Descarga [`plantilla_climatica_individual_orientsol.json`](orientsol-web/public/plantillas/plantilla_climatica_individual_orientsol.json) con el objeto JSON para una única estación.
+5. **`Plantilla JSON (Lote Multi)`:** Descarga [`plantilla_climatica_lote_multi_orientsol.json`](orientsol-web/public/plantillas/plantilla_climatica_lote_multi_orientsol.json) con la matriz JSON de múltiples ciudades.
 
 > 📁 **Archivos adjuntos en el repositorio:**  
-> También puedes acceder directamente a la carpeta física de plantillas del proyecto en [`plantillas/`](plantillas/) o en [`orientsol-web/public/plantillas/`](orientsol-web/public/plantillas/).
+> También puedes acceder directamente a la carpeta física de plantillas del proyecto en [`orientsol-web/public/plantillas/`](orientsol-web/public/plantillas/).
 
 ---
 
@@ -306,7 +306,7 @@ OrientSol 4.0 está diseñado para funcionar de manera **100% autónoma y offlin
 * **Conectividad:** 100% Offline para todos los módulos de cálculo astronómico, optimización y simulación. *(Solo requiere conexión a Internet si se desea consultar dinámicamente las bases de datos externas de PVGIS o NASA POWER).*
 
 #### B. Paso a paso para usar el ejecutable (.exe):
-1. **Descarga:** Accede a la sección de [Releases de GitHub](https://github.com/Milagros1211/OrientSol4_Completo/releases/latest) y descarga el instalador `OrientSol 4.0 Setup 4.0.0.exe` (con acceso directo en el escritorio) o la versión portable `OrientSol 4.0 4.0.0.exe` (que no requiere instalación).
+1. **Descarga:** Accede a la sección de [Releases de GitHub](https://github.com/Milagros1211/OrientSol4_Completo/releases/latest) y descarga el instalador `OrientSol 4.0 Setup 4.2.7.exe` (con acceso directo en el escritorio) o la versión portable `OrientSol 4.0 4.2.7.exe` (que no requiere instalación).
 2. **Desbloqueo de SmartScreen:** Al ejecutarlo por primera vez, Windows SmartScreen puede mostrar la ventana azul *"Windows protegió su PC"* (al tratarse de una aplicación académica de código abierto sin firma corporativa de pago). Haz clic en el enlace **"Más información"** y luego en el botón **"Ejecutar de todas formas"**.
 3. **Arranque del simulador:** La aplicación abrirá su ventana principal al instante. En segundo plano, se inicializa automáticamente el hilo seguro de WebAssembly con Pyodide.
 4. **Flujo de uso en la aplicación:**
@@ -331,7 +331,7 @@ OrientSol 4.0 está diseñado para funcionar de manera **100% autónoma y offlin
 * **Dependencias de software:** Ninguna adicional requerida (Pyodide y NumPy integrados en el bundle).
 
 #### B. Paso a paso para usar el descargable (.dmg):
-1. **Descarga:** Descarga la imagen de disco `OrientSol 4.0-4.0.0.dmg` desde [GitHub Releases](https://github.com/Milagros1211/OrientSol4_Completo/releases/latest).
+1. **Descarga:** Descarga la imagen de disco `OrientSol 4.0-4.2.7.dmg` desde [GitHub Releases](https://github.com/Milagros1211/OrientSol4_Completo/releases/latest).
 2. **Instalación:** Haz doble clic en el archivo `.dmg` descargado y arrastra el icono de **OrientSol 4.0** a la carpeta **Aplicaciones** (`/Applications`).
 3. **Desbloqueo de Gatekeeper:** La primera vez que abras la aplicación, macOS indicará que el desarrollador no ha sido verificado. Para autorizarla:
    * Haz clic derecho (o mantén pulsada la tecla `Ctrl` y haz clic) sobre **OrientSol 4.0** en tu carpeta Aplicaciones.
@@ -350,7 +350,7 @@ OrientSol 4.0 está diseñado para funcionar de manera **100% autónoma y offlin
 * **Conectividad:** Funciona 100% sin conexión (ideal para ingenieros y técnicos en instalaciones solares aisladas o en cubiertas sin cobertura móvil).
 
 #### B. Paso a paso para usar la aplicación en Android (.apk):
-1. **Descarga:** Descarga el paquete `OrientSol-Android-APK.zip` o `app-debug.apk` directamente en tu dispositivo Android o transfiérelo desde un PC mediante cable USB o Google Drive.
+1. **Descarga:** Descarga el paquete `OrientSol-Android-APK.zip` o `app-release.apk` directamente en tu dispositivo Android o transfiérelo desde un PC mediante cable USB o Google Drive.
 2. **Autorización de Fuentes Desconocidas:** Si Android bloquea la instalación por proceder de fuera de Google Play:
    * Accede a *Ajustes > Seguridad > Instalar aplicaciones desconocidas* (o pulsa *"Ajustes"* en el mensaje que aparece al tocar el archivo).
    * Activa la casilla *"Permitir desde esta fuente"* para tu navegador o gestor de archivos.
